@@ -111,22 +111,25 @@ function loopSvg(items, c1, c2) {
      <text x="${p[0]}" y="${p[1] + (p[1] < cy ? -28 : 38)}" fill="#e7ecf3" font-size="13" text-anchor="middle" font-family="Inter,sans-serif">${esc(items[i].length > 26 ? items[i].slice(0, 25) + '…' : items[i])}</text></g>`).join('')}
   </svg>`;
 }
-function statBars(d) {
-  if (d.stats !== 'dps380') return `<p>${esc(d.statNote)}</p>`;
-  const s = STATS.dps380;
-  const row = (l, v, txt) => `<div class="row"><span>${l}</span><span class="tr"><i style="width:${v}%"></i></span><span class="small mute">${txt}</span></div>`;
-  return `<div class="bars">${row('Accuracy 110%', 40, '2+5')}${row('Alacrity 1.3s', 46, '6+2')}${row('Critical', 50, '2+7')}</div>
-   <p class="small mute">Pieces + augments at purple 380 with 318 augments. ${esc(d.statNote)}</p>
-   <p class="small">Budget blue 370: Accuracy ${STATS.dps370.acc}; Alacrity ${STATS.dps370.alac}; Crit ${STATS.dps370.crit}.</p>`;
-}
-function rotSection(d, t, f, c1, c2) {
+function rotSection(d, t, f) {
   const r = d.rot, ch = seq => `<div class="chain">${seq.map((o, i) => chip(t, o, i) + (i < seq.length-1 ? '<span class="arrow" aria-hidden="true">›</span>' : '')).join('')}<span class="arrow loopback" aria-hidden="true">↻</span></div>`;
-  return `<h2 id="s-rot">Full rotation after the opener</h2><p>${f(r.intro)}</p>
+  return `<h2>Full rotation after the opener</h2><p>${f(r.intro)}</p>
    ${r.blocks.map(b => `<div class="box rotblock"><h3>${esc(t(b.name))}</h3><p class="small mute">When: ${f(b.when)}</p>${ch(b.seq)}<p>${f(b.note)}</p>
     <details><summary>As a text list</summary><ol>${b.seq.map(o => `<li>${esc(t(o[0]))}${kbText(t, o[0])}${o[2]==='off'?' (off GCD)':''}</li>`).join('')}</ol></details></div>`).join('')}
-   <h3>Rules that keep it working</h3><ol class="rules">${r.rules.map(x => `<li>${f(x)}</li>`).join('')}</ol>
-   <h2 id="s-ex">Execute phase (under ${d.exPct || 30}%)</h2><ul>${d.execute.map(x => `<li>${f(x)}</li>`).join('')}</ul>`;
+   <h3>Rules that keep it working</h3><ol class="rules">${r.rules.map(x => `<li>${f(x)}</li>`).join('')}</ol>`;
 }
+/* gear picks for the DPS stat line; a spec's own line in statNote ("Accuracy 2+5, Alacrity 3+7, Crit 5+2") overrides the standard one */
+function statTable(d, f) {
+  const note = d.statNote ? `<p class="small mute">${f(d.statNote)}</p>` : '';
+  if (d.stats !== 'dps380') return `<p>${f(d.statNote)}</p>`;
+  const own = d.statNote.match(/Accuracy (\d)\+(\d), Alacrity (\d)\+(\d), Crit (\d)\+(\d)/);
+  const v = own ? own.slice(1) : ['2','5','6','2','2','7'], say = i => `${v[i]} pieces + ${v[i+1]} augments`, low = k => STATS.dps370[k].replace(/ \(.*\)/, '');
+  const rows = [['Accuracy', '110%', say(0), low('acc')], ['Alacrity', `${gcd(d)} GCD`, say(2), low('alac')], ['Critical', 'Everything left', say(4), low('crit')]];
+  return `<table class="stack"><thead><tr><th>Stat</th><th>Aim for</th><th>Purple 380</th>${own ? '' : '<th>Blue 370 (1.4s GCD)</th>'}</tr></thead><tbody>${rows.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td>${own ? '' : `<td>${r[3]}</td>`}</tr>`).join('')}</tbody></table>${note}`;
+}
+const gcd = d => /1\.4s GCD:/.test(d.statNote) && d.id === 'io' ? '1.4s' : '1.3s';
+/* "Name (detail) and Name (detail). More" → "Name and Name" for the at-a-glance card */
+const brief = s => { let x = String(s), y; while ((y = x.replace(/ \([^()]*\)/g, '')) !== x) x = y; return x.split(/: |; |\. /)[0]; };
 function spec(id, fac) {
   const d = discOf(id); if (!d) return notFound();
   const st = styleOf(d.style), t = tr(st, fac), f = x => fill(x, t);
@@ -134,45 +137,60 @@ function spec(id, fac) {
   const [c1, c2] = d.pal[fac], other = fac === 'imp' ? 'rep' : 'imp';
   document.documentElement.style.setProperty('--c1', c1); document.documentElement.style.setProperty('--c2', c2);
   const siblings = DISC.filter(x => x.style === d.style && x.id !== d.id);
-  return `<section class="spechero"><div class="wrap heroin">
+  const list = a => `<ul>${a.map(x => `<li>${f(x)}</li>`).join('')}</ul>`;
+  const ico = k => ART.icon(k, c1).replace('<svg', '<svg width="22" height="22" class="hic"');
+  const glance = [['New active', esc(t(d.new83.active[0]))], ['New passive', esc(t(d.new83.passive[0]))], ['Tactical', f(brief(d.gear.tactical))], ['Implants', f(brief(d.gear.implants).replace(/ and (?=[A-Z])(?!Loaded)/, ' + '))],
+    d.role === 'tank' ? ['Stats', 'Shield, Absorb, Defense'] : ['Stats', `110% Accuracy, ${gcd(d)} GCD, then Critical`], d.role === 'dps' ? ['Execute', `Under ${d.exPct || 30}% health`] : null].filter(Boolean);
+  const secs = [
+    ['ov', 'Overview', `<h2>Overview</h2><p>${f(d.summary)}</p>
+     <h3>New at level 83</h3>
+     <div class="cols"><div class="box"><h4>${ico('burst')}Active: ${esc(t(d.new83.active[0]))}</h4><p>${f(d.new83.active[1])}</p></div>
+      <div class="box"><h4>${ico('proc')}Passive: ${esc(t(d.new83.passive[0]))}</h4><p>${f(d.new83.passive[1])}</p></div></div>`],
+    ['op', 'Opener', `<h2>Opener</h2>
+     <div class="note"><b>Rotation status:</b> written from ${d.rot ? 'the text guides listed under Sources (7.9 and 6.x), updated with the 8.0 changes' : 'the text of TodayinTOR\'s guide, the 8.0 patch notes and established 7.x play'}. It has not been updated from <a href="${d.src}">TodayinTOR's 8.0 rotation chart</a> yet, so follow the chart where the two differ.</div>
+     <div class="box"><div class="chain">${d.opener.map((o, i) => chip(t, o, i) + (i < d.opener.length-1 ? '<span class="arrow" aria-hidden="true">›</span>' : '')).join('')}</div>
+      <div class="legend"><span><i class="p"></i>Before the pull</span><span><i class="o"></i>Off the GCD (weave it in)</span><span><i></i>On the GCD</span></div></div>
+     <p>${f(d.openerNote)}</p>
+     <details><summary>Opener as a text list</summary><ol>${d.opener.map(o => `<li>${esc(t(o[0]))}${kbText(t, o[0])}${o[2]==='pre'?' (pre-pull)':o[2]==='off'?' (off GCD)':''}</li>`).join('')}</ol></details>`],
+    d.rot && ['rot', 'Full rotation', rotSection(d, t, f)],
+    d.rot && ['ex', 'Execute', `<h2>Execute phase (under ${d.exPct || 30}%)</h2>${list(d.execute)}`],
+    ['pr', d.rot ? 'Quick priority' : 'Priority', `<h2>${d.rot ? 'Quick priority' : 'Priority loop'}</h2><p>After the opener, press the highest ability on this list that is ready.</p>
+     <div class="prio"><ol class="ladder">${d.priority.map((p, i) => `<li style="--i:${i}"><div><b>${f(t(p[0]))}${p[0].split(' / ').map(n => kbText(t, n.replace(/ \(.*\)$/, ''))).join('')}</b><span>${f(p[1])}</span></div></li>`).join('')}</ol>
+     <div class="loopbox">${loopSvg(d.priority.slice(0, 6).map(p => plain(t(p[0]))), c1, c2)}</div></div>`],
+    ['aoe', d.movement ? 'AoE and movement' : 'AoE', `<h2>AoE and multi-target</h2>${list(d.aoe)}${d.movement ? `<h3>Movement</h3>${list(d.movement)}` : ''}`],
+    ['cd', 'Cooldowns', `<h2>Cooldowns</h2><table class="stack"><thead><tr><th>Cooldown</th><th>When</th></tr></thead><tbody>${d.cds.map(c => `<tr><td><b>${esc(t(c[0]))}</b></td><td>${f(c[1])}</td></tr>`).join('')}</tbody></table>`],
+    ['gear', 'Gear and stats', `<h2>Gear and stats</h2>
+     <div class="box"><h3>Loadout</h3><dl class="kit"><dt>Tactical</dt><dd>${f(d.gear.tactical)}</dd><dt>Legendary implants</dt><dd>${f(d.gear.implants)}</dd><dt>Relics</dt><dd>${d.gear.relics==='std'?STATS.relics:esc(d.gear.relics)}</dd>${d.role==='dps'?`<dt>Crystals and stim</dt><dd>${STATS.crystals}; Yellow Kyrprax Proficient Stim</dd>`:''}<dt>Armor</dt><dd>Kalikoran vendor set, upgraded to 380. See the <a href="#gearing">gearing guide</a>.</dd></dl>
+      <p class="small mute">Set bonuses: none of the 8.0 sources we checked lists set-bonus changes, so keep your 7.x set until a confirmed 8.0 recommendation appears.</p></div>
+     <h3>Stat targets</h3>${statTable(d, f)}`],
+    d.tree && ['tree', 'Ability tree', `<h2>Ability tree</h2><p class="small mute">${f(d.tree.note)}</p><table class="stack"><thead><tr><th>Level</th><th>Pick</th></tr></thead><tbody>${d.tree.rows.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>`],
+    ['kb', 'Keybinds', `<h2>Keybinds</h2><p>Mapped to your layout. <a href="#keybinds">How the layout works</a>.</p>${keyboard(d, fac)}`],
+    ['tips', d.mistakes ? 'Tips and mistakes' : 'Tips', `<h2>Tips</h2>${list(d.tips)}${d.mistakes ? `<h3>Common mistakes</h3>${list(d.mistakes)}` : ''}`],
+    ['src', 'Sources', `<h2>Sources</h2><ul>${[...(d.srcs || []).filter(x => x[1] !== d.src), [`TodayinTOR 8.0 ${d.imp} / ${d.rep} guide`, d.src, '8.0: gear, tactical and stats; the rotation is an image chart']].map(x => `<li><a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a> <span class="small mute">${esc(x[2])}</span></li>`).join('')}<li><a href="https://www.swtor.com/patchnotes/game-update-8-0-masters-of-the-force/" target="_blank" rel="noopener">Official 8.0 patch notes</a> <span class="small mute">8.0: level 83 abilities and balance changes</span></li></ul><p class="small mute">See the <a href="#sources">accuracy notes</a> for what is and is not confirmed.</p>`]
+  ].filter(Boolean);
+  return `<section class="spechero"><div class="ghost" aria-hidden="true">${ART.emblem(d.motif, c1, c2, '')}</div><div class="wrap specin">
    <div><div class="crumbs"><a href="#specs">Spec guides</a> / ${st[fac].cls} / ${st[fac].ac}</div>
     <h1>${specName(d, fac)}<small>${st[fac].cls} · ${roleName[d.role]} · ${st.range}</small></h1>
     <p class="lede">${esc(d.tag[fac])}</p>
     <p class="flav">${esc(d.flav[fac])}</p>
     <div class="tagrow"><span class="pill ${fac}">${fac==='imp'?'Empire':'Republic'}</span><span class="pill ${d.role}">${roleName[d.role]}</span><span class="pill">${d.dmg}</span><span class="pill">${st.armor} armor</span><span class="pill">Difficulty: ${diffName[d.diff]}</span></div>
     <a class="btn" href="${specHref(d, other)}">${other==='imp'?'Empire':'Republic'} mirror: ${specName(d, other)}</a>
-   </div><div>${ART.emblem(d.motif, c1, c2, specName(d, fac))}</div></div></section>
-  <div class="wrap">
-   <nav class="sub stick" aria-label="On this page"><a href="#s-ov">Overview</a><a href="#s-83">8.0 changes</a><a href="#s-op">Opener</a>${d.rot?'<a href="#s-rot">Full rotation</a><a href="#s-ex">Execute</a>':'<a href="#s-pr">Priority loop</a>'}<a href="#s-aoe">AoE</a><a href="#s-cd">Cooldowns</a>${d.tree?'<a href="#s-tree">Ability tree</a>':''}<a href="#s-gear">Gear and stats</a><a href="#s-kb">Keybinds</a><a href="#s-tips">Tips</a></nav>
-   <h2 id="s-ov">Overview</h2><p>${f(d.summary)}</p>
-   <div class="note info">Mirror spec: <a href="${specHref(d, other)}">${specName(d, other)}</a> plays identically with ${other==='imp'?'Imperial':'Republic'} ability names. Other ${st[fac].ac} specs: ${siblings.map(x => `<a href="${specHref(x, fac)}">${x[fac]}</a>`).join(' · ')}.</div>
-   <h2 id="s-83">New at level 83</h2>
-   <div class="cols"><div class="box"><h3>${ART.icon('burst', c1).replace('<svg', '<svg width="22" height="22" style="vertical-align:-4px;margin-right:6px"')}Active: ${esc(t(d.new83.active[0]))}</h3><p>${f(d.new83.active[1])}</p></div>
-    <div class="box"><h3>${ART.icon('proc', c1).replace('<svg', '<svg width="22" height="22" style="vertical-align:-4px;margin-right:6px"')}Passive: ${esc(t(d.new83.passive[0]))}</h3><p>${f(d.new83.passive[1])}</p></div></div>
-   <h2 id="s-op">Opener</h2>
-   <div class="box"><div class="chain">${d.opener.map((o, i) => chip(t, o, i) + (i < d.opener.length-1 ? '<span class="arrow" aria-hidden="true">›</span>' : '')).join('')}</div>
-    <div class="legend"><span><i class="p"></i>Before the pull</span><span><i class="o"></i>Off the GCD (weave it in)</span><span><i></i>On the GCD</span></div></div>
-   <p>${f(d.openerNote)}</p>
-   <details><summary>Opener as a text list</summary><ol>${d.opener.map(o => `<li>${esc(t(o[0]))}${kbText(t, o[0])}${o[2]==='pre'?' (pre-pull)':o[2]==='off'?' (off GCD)':''}</li>`).join('')}</ol></details>
-   ${d.rot ? rotSection(d, t, f, c1, c2) : ''}
-   <h2 id="s-pr">${d.rot ? 'Quick priority' : 'Priority loop'}</h2>
-   <div class="cols"><div>${loopSvg(d.priority.slice(0, 6).map(p => plain(t(p[0]))), c1, c2)}<p class="small mute">After the opener, cycle through these in order, pressing the highest one that is ready.</p></div>
-    <ol class="ladder">${d.priority.map((p, i) => `<li style="--i:${i}"><div><b>${f(t(p[0]))}${p[0].split(' / ').map(n => kbText(t, n.replace(/ \(.*\)$/, ''))).join('')}</b><span>${f(p[1])}</span></div></li>`).join('')}</ol></div>
-   <h2 id="s-aoe">AoE and multi-target</h2><ul>${d.aoe.map(x => `<li>${f(x)}</li>`).join('')}</ul>
-   ${d.movement ? `<h2 id="s-mv">Movement</h2><ul>${d.movement.map(x => `<li>${f(x)}</li>`).join('')}</ul>` : ''}
-   <h2 id="s-cd">Cooldowns</h2><table class="stack"><thead><tr><th>Cooldown</th><th>When</th></tr></thead><tbody>${d.cds.map(c => `<tr><td><b>${esc(t(c[0]))}</b></td><td>${f(c[1])}</td></tr>`).join('')}</tbody></table>
-   ${d.tree ? `<h2 id="s-tree">Ability tree</h2><p class="small mute">${f(d.tree.note)}</p><table class="stack"><thead><tr><th>Level</th><th>Pick</th></tr></thead><tbody>${d.tree.rows.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>` : ''}
-   <h2 id="s-gear">Gear and stats</h2>
-   <div class="cols"><div class="box"><h3>Stat priority</h3>${d.role==='dps' ? statBars(d) : `<p>${esc(d.statNote)}</p>`}</div>
-    <div class="box"><h3>Loadout</h3><table><tbody><tr><th>Tactical</th><td>${f(d.gear.tactical)}</td></tr><tr><th>Legendary implants</th><td>${esc(d.gear.implants)}</td></tr><tr><th>Relics</th><td>${d.gear.relics==='std'?STATS.relics:esc(d.gear.relics)}</td></tr>${d.role==='dps'?`<tr><th>Crystals and stim</th><td>${STATS.crystals}; Yellow Kyrprax Proficient Stim</td></tr>`:''}<tr><th>Gear</th><td>Kalikoran vendor set, upgraded to 380. <a href="#gearing">Gearing guide</a></td></tr></tbody></table>
-    <p class="small mute">Set bonuses: none of the 8.0 sources we checked lists set-bonus changes, so keep your 7.x set until a confirmed 8.0 recommendation appears.</p></div></div>
-   <h2 id="s-kb">Keybinds</h2><p>Mapped to your layout. <a href="#keybinds">How the layout works</a>.</p>${keyboard(d, fac)}
-   <h2 id="s-tips">Tips</h2><ul>${d.tips.map(x => `<li>${f(x)}</li>`).join('')}</ul>
-   ${d.mistakes ? `<h3>Common mistakes</h3><ul>${d.mistakes.map(x => `<li>${f(x)}</li>`).join('')}</ul>` : ''}
-   ${d.srcs ? `<h3>Guides this page is built from</h3><ul>${d.srcs.map(x => `<li><a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a> <span class="small mute">${esc(x[2])}</span></li>`).join('')}</ul>` : ''}
-   <div class="note">${d.rot ? 'TodayinTOR publishes its 8.0 rotation for this spec as an image chart, which we cannot read. This page\'s opener and cycles come from the text guides listed above (7.9 and 6.x), updated with the 8.0 changes.' : 'The 8.0 community rotation for this spec is published as an image chart. This page\'s opener and loop are drafted from that guide\'s text, the official 8.0 patch notes and established 7.x play.'} Compare against <a href="${d.src}">the TodayinTOR 8.0 ${esc(d.imp)} guide</a> and see <a href="#sources">accuracy notes</a>.</div>
-   <div style="height:40px"></div></div>`;
+    <p class="small mute sibs">Other ${st[fac].ac} specs: ${siblings.map(x => `<a href="${specHref(x, fac)}">${x[fac]}</a>`).join(' · ')}</p>
+   </div><div class="glance"><h2>At a glance</h2><dl>${glance.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div></div></section>
+  <div class="wrap specbody">
+   <nav class="sub stick" aria-label="On this page">${secs.map(s => `<a href="#s-${s[0]}">${s[1]}</a>`).join('')}</nav>
+   <div class="secs">${secs.map(s => `<section class="sec" id="s-${s[0]}">${s[2]}</section>`).join('')}</div></div>`;
 }
+/* mark the section being read in the page index */
+function spy() {
+  const nav = $('.sub.stick'); if (!nav) return;
+  const line = innerHeight * .35, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4, secs = [...document.querySelectorAll('.sec')];
+  const cur = end ? secs.at(-1) : secs.filter(s => s.getBoundingClientRect().top <= line).at(-1) || secs[0];
+  nav.querySelectorAll('a').forEach(a => { const on = a.hash === '#' + cur.id; if (on === a.hasAttribute('aria-current')) return;
+    if (!on) return a.removeAttribute('aria-current');
+    a.setAttribute('aria-current', 'true'); if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2; });
+}
+addEventListener('scroll', spy, {passive: true});
 
 
 /* ---------- keybinds ---------- */
@@ -259,7 +277,7 @@ const defaultPrompt = x => `Create a dark sci-fi tactical infographic poster for
 /* ---------- lookup, quiz, glossary ---------- */
 function lookup() {
   const facs = faction === 'all' ? ['imp', 'rep'] : [faction];
-  const rows = DISC.flatMap(d => facs.map(fac => { const st = styleOf(d.style), t = tr(st, fac); return {d, fac, name: specName(d, fac), a: t(d.new83.active[0]), ad: plain(fill(d.new83.active[1], t)).replace(/<[^>]+>/g, ''), p: t(d.new83.passive[0]), pd: plain(fill(d.new83.passive[1], t)).replace(/<[^>]+>/g, ''), tac: plain(d.gear.tactical), imp: d.gear.implants}; }));
+  const rows = DISC.flatMap(d => facs.map(fac => { const st = styleOf(d.style), t = tr(st, fac); return {d, fac, name: specName(d, fac), a: t(d.new83.active[0]), ad: plain(fill(d.new83.active[1], t)).replace(/<[^>]+>/g, ''), p: t(d.new83.passive[0]), pd: plain(fill(d.new83.passive[1], t)).replace(/<[^>]+>/g, ''), tac: plain(t(d.gear.tactical)), imp: plain(t(d.gear.implants))}; }));
   return `<div class="wrap" style="padding:30px 20px 40px"><h1>Utility and tactical lookup</h1>
    <p class="lede">Every discipline's 8.0 level-83 abilities, recommended tactical and legendary implants in one searchable table.</p>
    ${facButtons()}<input class="search" id="q" type="search" placeholder="Search abilities, tacticals or specs" aria-label="Search">
@@ -364,7 +382,7 @@ function route() {
   else if (h === 'more') html = more();
   else if (/^(s-|b\d)/.test(h)) return; // in-page anchors
   else html = notFound();
-  app.innerHTML = html; setNav(nav); window.scrollTo(0, 0); after(h);
+  app.innerHTML = html; setNav(nav); window.scrollTo(0, 0); after(h); spy();
 }
 function after(h) {
   /* phone layout hides table headers, so each cell carries its column name for the CSS to show */

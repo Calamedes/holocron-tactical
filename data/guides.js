@@ -15,7 +15,7 @@ GUIDES.changes = {title:'Everything that changed in 8.0', kicker:'Masters of the
 <li>Children of Nul is the only source of gear drops, which upgrade your lowest slot.</li>
 <li>Conquest Commendations and the old FP/OP/WZ upgrade materials are gone. <a href="#gearing">Full gearing guide</a>.</li></ul>
 <h2>Children of Nul</h2>
-<p>A new three-boss, eight-player Operation aboard Darth Nul's flagship, the Enigma. Story and Veteran at launch; Master Mode later. Martin Smith is back as the Operations designer. <a href="#op-children-of-nul">Guide</a>.</p>
+<p>A new three-boss, eight-player Operation aboard Darth Nul's flagship, the Enigma. Story and Veteran at launch; Master Mode is planned for 2027. Martin Smith is back as the Operations designer. <a href="#op-children-of-nul">Guide</a>.</p>
 <h2>Difficulty Modes and Ventures</h2>
 <p>The open world, including class stories, can be set to Story, Veteran or Master. Only damage taken, healing received and XP change; enemy health does not. Flashpoints and Operations keep their own difficulty. Subscribers also get <b>Classic Ventures</b> (Veteran, levels 1 to 50, 8 origin stories) and <b>Expert Ventures</b> (Master, focused on heroics, rare enemies and exploration), each with its own armor sets, weapons, crowns and flairs. Venture characters are locked to their difficulty and origin's advanced classes.</p>
 <h2>Class balance at a glance</h2>
@@ -29,7 +29,7 @@ GUIDES.changes = {title:'Everything that changed in 8.0', kicker:'Masters of the
 <ul><li>Toys, holostatues and Rest and Recharge items become abilities and leave your bags.</li><li>500+ items join Collections, including Galactic Season and login rewards.</li><li>Stronghold decoration states persist.</li><li>Legacy: 10 more levels and two perks, Medical Probe Affinity and Improved Rest and Recharge.</li><li>Outfitter costs are lower, and subscribers get 50% off.</li><li>Leveling XP is smoothed out; free-to-play XP is now the baseline.</li><li>Heroics on Korriban, Ord Mantell, Ilum, Hutta, Makeb, Tatooine and Tython changed from weekly to daily reset.</li><li>Character slots: 26 per server for subscribers, up to 116 purchasable.</li></ul>
 <h2>PvP</h2>
 <p>No new warzone or arena. Expertise returns through PvP augments from the vendor Reazeki in Combat Training on the Fleet; you upgrade them there too. Reward Tech Fragments for PvP more than doubled.</p>
-<p class="small mute">Sources: <a href="https://www.swtor.com/patchnotes/game-update-8-0-masters-of-the-force/">8.0 patch notes</a>, <a href="https://www.swtor.com/info/news/game-update-8-0-masters-of-the-force-is-now-live/">launch news</a>, <a href="https://www.swtor.com/patchnotes/game-update-8-0a/">8.0a patch notes</a>.</p>`};
+<p class="small mute">Sources: <a href="https://www.swtor.com/patchnotes/game-update-8-0-masters-of-the-force/">8.0 patch notes</a>, <a href="https://www.swtor.com/info/news/game-update-8-0-masters-of-the-force-is-now-live/">launch news</a>, <a href="https://www.swtor.com/patchnotes/game-update-8-0a/">8.0a</a>, <a href="https://www.swtor.com/patchnotes/game-update-8-0b/">8.0b</a> and <a href="https://www.swtor.com/patchnotes/game-update-8-0c/">8.0c</a> patch notes.</p>`};
 
 GUIDES.gearing = {title:'Gearing at level 85', kicker:'From fresh 85 to 380', html:`
 <div class="note">Gearing numbers come from TodayinTOR's 8.0 gearing guide and Vulkk's PTS write-up, checked against the official patch notes. Where they disagree we say so. Confirm costs at the vendor before you spend big.</div>
@@ -63,7 +63,7 @@ GUIDES.gearing = {title:'Gearing at level 85', kicker:'From fresh 85 to 380', ht
 <h2>Stat targets (DPS, 380)</h2>
 <table class="stack"><thead><tr><th>Stat</th><th>Target</th><th>Typical build</th></tr></thead><tbody>
 <tr><td>Accuracy</td><td>110%</td><td>2 pieces + 5 augments</td></tr><tr><td>Alacrity</td><td>1.3s GCD</td><td>6 pieces + 2 augments</td></tr><tr><td>Critical</td><td>the rest</td><td>2 pieces + 7 augments</td></tr></tbody></table>
-<p>Healers commonly run 7.54% alacrity (1.4s GCD), or about 15.4% for the 1.3s GCD. Some specs (Lightning, Carnage, IO) change these; their spec page says how.</p>
+<p>For healers, TodayinTOR's 8.0 guides recommend 110% Accuracy and the 1.3s GCD (about 15.4% alacrity). The older low-alacrity setup is 7.54% (1.4s GCD). Some specs (Lightning, Carnage, IO) change these; their spec page says how.</p>
 <h2>Augments</h2>
 <p>MK-11 Augment Kits cost about 100,000 credits and 250 Force Fragments from the Kalikoran vendor (TodayinTOR). Sources disagree on 8.0 augment tiers: Vulkk lists blue 302, purple 310 and gold 318 level-86 augments; TodayinTOR says gold 300 and XR-53 augments remain best in slot. Augments are optional for PvE; they matter most for Nightmare/Master Ops and PvP.</p>
 <h2>PvP Expertise</h2>
@@ -98,7 +98,7 @@ GUIDES['new-tank'] = {title:'New Tank Guide', kicker:'Your first steps as the wa
 <h2>Tank swaps</h2>
 <p>Many operation bosses stack a debuff on the tank (for example a damage-taken increase). When it reaches a set number of stacks, the other tank taunts the boss. Watch the boss's debuffs on you, call "taunt" in voice or chat, and let the other tank take over. Never taunt off the other tank unless it is planned.</p>
 <h2>Cooldown plan</h2>
-<p>Write down the 2 or 3 biggest hits in a fight and assign one cooldown to each. A tank that uses defensives early and often is a tank healers love. In 8.0, every tank's new level-83 active is a reactive heal (Blind to Pain / Tranquil Endurance) or a missile pod that feeds your shields, so add it to your plan.</p>
+<p>Write down the 2 or 3 biggest hits in a fight and assign one cooldown to each. A tank that uses defensives early and often is a tank healers love. In 8.0 the new level-83 actives differ by tank: Juggernauts and Guardians get a reactive heal (Blind to Pain / Tranquil Endurance), Powertechs and Vanguards get a missile pod that feeds their shield charges, and Assassins and Shadows get an execute (Execution / Strike Down) that stacks damage reduction once the boss is under 40%. Add yours to the plan.</p>
 <h2>Stats and gear</h2>
 <p>At 380 you choose tertiary stats on every piece: <b>Shield</b> (chance to block part of a hit), <b>Absorb</b> (how much a block stops) and <b>Defense</b> (chance to avoid a hit entirely). Shield tanks (Juggernaut, Powertech) lean on Shield and Absorb; Assassins like a bit more Defense. Don't sweat exact ratios until 380.</p>
 <h2>Flashpoint checklist</h2>
@@ -191,15 +191,15 @@ GUIDES.quiz = [
 ];
 
 GUIDES.sources = `
-<p>Holocron Tactical is built from official sources for news and patch facts, and from established community theorycrafting for rotations and gearing. Everything was checked on December 20, 2026, five days after 8.0 launched.</p>
+<p>Holocron Tactical is built from official sources for news and patch facts, and from established community theorycrafting for rotations and gearing. News, patch facts, gear picks and links were last checked on December 27, 2026, against Game Update 8.0c. The rotations were written on December 20, 2026, and have not been revised since.</p>
 <h2>Official (used for all news and patch facts)</h2>
-<ul><li><a href="https://www.swtor.com/patchnotes/game-update-8-0-masters-of-the-force/">Game Update 8.0 patch notes</a></li><li><a href="https://www.swtor.com/patchnotes/game-update-8-0a/">Game Update 8.0a patch notes</a></li><li><a href="https://www.swtor.com/info/news/game-update-8-0-masters-of-the-force-is-now-live/">8.0 is now live (news)</a></li><li><a href="https://www.swtor.com/info/news/game-update-8-0-features-difficulty-modes-and-two-new-ventures/">Difficulty Modes and Ventures (news)</a></li></ul>
+<ul><li><a href="https://www.swtor.com/patchnotes/game-update-8-0-masters-of-the-force/">Game Update 8.0 patch notes</a></li><li>Hotfix patch notes: <a href="https://www.swtor.com/patchnotes/game-update-8-0a/">8.0a</a>, <a href="https://www.swtor.com/patchnotes/game-update-8-0b/">8.0b</a>, <a href="https://www.swtor.com/patchnotes/game-update-8-0c/">8.0c</a></li><li><a href="https://www.swtor.com/info/news/a-letter-from-executive-producer-keith-kanneg-celebrating-swtors-15th-anniversary/">15th Anniversary letter (news)</a></li><li><a href="https://www.swtor.com/info/news/game-update-8-0-masters-of-the-force-is-now-live/">8.0 is now live (news)</a></li><li><a href="https://www.swtor.com/info/news/game-update-8-0-features-difficulty-modes-and-two-new-ventures/">Difficulty Modes and Ventures (news)</a></li></ul>
 <h2>Community (rotations, gearing, analysis)</h2>
 <ul><li>TodayinTOR 8.0 discipline guides (linked on every spec page) and <a href="https://todayintor.com/2026/12/03/swtor-level-85-gearing-guide/">8.0 gearing guide</a></li><li>Vulkk: <a href="https://vulkk.com/2026/12/15/swtor-8-0-masters-of-the-force-patch-notes/">8.0 patch notes coverage</a>, <a href="https://vulkk.com/2026/11/07/how-gearing-will-work-in-swtor-8-0-all-the-details-from-the-november-lets-play-pts-livestream/">gearing overview</a>, and per-class 8.0 PTS analyses</li></ul>
 <h2>Accuracy notes</h2>
-<div class="note"><b>Rotations.</b> The 8.0 community rotations are published as images we could not read directly. The openers and priority loops here are drafted from the text of those guides, the 8.0 patch notes and established 7.x rotations. Marksmanship and Virulence rotations are still 7.x placeholders even in the community guides. Every spec page links its source guide so you can compare.</div>
+<div class="note"><b>Rotations.</b> The openers and priority loops here are drafted from the text of community guides, the 8.0 patch notes and established 7.x rotations. TodayinTOR publishes its 8.0 rotations as image charts, and the pages here have not been updated from those charts yet, so follow the chart where the two differ. Marksmanship and Virulence rotations are still 7.x placeholders even in the community guides. Every spec page links its source guide so you can compare.</div>
 <div class="note"><b>Gearing.</b> Pre-launch sources disagree on some costs and milestones (noted on the gearing page). Check the vendor in game.</div>
-<div class="note"><b>Flashpoints and Operations.</b> Encounters did not change in 8.0 apart from level scaling, so these guides come from long-standing encounter knowledge. Children of Nul is five days old; its page is an early guide and will need updating as groups learn it. Master Mode for it is not out yet.</div>
+<div class="note"><b>Flashpoints and Operations.</b> Encounters did not change in 8.0 apart from level scaling, so these guides come from long-standing encounter knowledge. Children of Nul launched with 8.0 on December 15, 2026; its page is an early guide and will need updating as groups learn it. Master Mode is planned for 2027.</div>
 <div class="note info"><b>Art.</b> All icons, emblems and diagrams are original SVG artwork, not game assets. Where a diagram would need real map art, the page offers a ready-to-paste Gemini prompt instead.</div>`;
 
 GUIDES.ventures = {title:'Ventures: Classic and Expert', kicker:'New in 8.0 for subscribers', html:`

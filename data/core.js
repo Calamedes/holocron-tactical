@@ -3,7 +3,7 @@ window.SITE = {
   patch: '8.0',
   patchName: 'Masters of the Force',
   launch: 'December 15, 2026',
-  lastChecked: 'December 20, 2026',
+  lastChecked: 'December 27, 2026',
   todayintor: slug => `https://todayintor.com/2026/12/15/swtor-8-0-${slug}-guide-and-best-builds/`
 };
 window.STYLES = [];   // combat styles, filled by classes-*.js

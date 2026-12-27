@@ -1,5 +1,24 @@
 /* Front-page news. Every item cites an official swtor.com page. */
 window.NEWS = [
+  {date:'Dec 23, 2026', title:'Game Update 8.0c unblocks The Heart of Darkness and binds the 370 relics',
+   src:'https://www.swtor.com/patchnotes/game-update-8-0c/', srcName:'swtor.com patch notes, 8.0c',
+   body:[
+     'Bounty Hunters can finish the mission The Heart of Darkness again. The Korta Bruk fight in Galaxy in Chaos: Comms Policy was toned down a second time to suit Story difficulty.',
+     'Item rating 370 Kalikoran relics and devices are now Bind on Pickup, as they were meant to be, so buy each one on the character that will wear it.'
+   ]},
+  {date:'Dec 21, 2026', title:'Game Update 8.0b removes the weekly Challenge Token cap',
+   src:'https://www.swtor.com/patchnotes/game-update-8-0b/', srcName:'swtor.com patch notes, 8.0b',
+   body:[
+     'Ventures get easier to finish: there is no weekly cap on Challenge Tokens any more (the limit on how many you can hold stays), Stage 4 of every Classic Venture needs one daily login reward instead of three, and the Jedi Consular Stage 4 now asks for Deep Cradle, Dark Heart. See the <a href="#challenge-tokens">Challenge Token guide</a> and the <a href="#venture-stages">checklist</a>.',
+     'The Ryloth encounter Height Advantage can be completed again, gear from Heroics and Flashpoints below level 80 is usable and looks right, and moddable items no longer show doubled stats in their tooltips.',
+     'Characters at levels 80 to 84 who had already done the daily and weekly Warzone and Arena missions can pick them up again.'
+   ]},
+  {date:'Dec 20, 2026', title:'SWTOR turns 15: what the producer says is coming in 2027',
+   src:'https://www.swtor.com/info/news/a-letter-from-executive-producer-keith-kanneg-celebrating-swtors-15th-anniversary/', srcName:'swtor.com news',
+   body:[
+     'Executive Producer Keith Kanneg marked the game\'s 15th anniversary with a short plan for 2027: more Dynamic Encounters and quality-of-life work, the next part of the Masters of the Force story, Master Mode for the Children of Nul Operation, and changes to Galactic Seasons and PvP.',
+     'The first technical test of a DirectX 12 client is running now, with new shaders, lighting and performance work to follow. A roadmap with details is due in the first livestream of 2027.'
+   ]},
   {date:'Dec 17, 2026', title:'Game Update 8.0a fixes Children of Nul access, Venture blockers and vendor gaps',
    src:'https://www.swtor.com/patchnotes/game-update-8-0a/', srcName:'swtor.com patch notes, 8.0a',
    body:[
@@ -18,7 +37,7 @@ window.NEWS = [
   {date:'Dec 15, 2026', title:'Children of Nul: a three-boss Operation on Darth Nul\'s ship',
    src:'https://www.swtor.com/patchnotes/game-update-8-0-masters-of-the-force/', srcName:'swtor.com patch notes, 8.0',
    body:[
-     'The new Operation takes eight players aboard the Enigma, Darth Nul\'s flagship. Story and Veteran Mode are available now; Master Mode is coming in a later patch. Gear can drop, based on the lowest item rating in the group.',
+     'The new Operation takes eight players aboard the Enigma, Darth Nul\'s flagship. Story and Veteran Mode are available now; Master Mode is planned for 2027. Gear can drop, based on the lowest item rating in the group.',
      'Read our early guide on the <a href="#op-children-of-nul">Children of Nul page</a>.'
    ]},
   {date:'Dec 15, 2026', title:'Difficulty Modes arrive in the open world, plus Classic and Expert Ventures',
@@ -28,7 +47,7 @@ window.NEWS = [
      'Subscribers get two new Ventures. Classic Ventures are Veteran difficulty in 5 stages (Story, Exploration, Combat and General objectives) and reward Monarch armor, weapons and a weapon stand. Expert Ventures are Master difficulty in 8 stages (Exploration, Heroic Missions and High Value Targets) and add a Standard Bearer minipet and a throne mount. Finishing all eight origins earns a Crown, and Expert adds a title.',
      'Subscribers now get 26 character slots per server (up from 24), and the purchasable maximum rises to 116.'
    ]},
-  {date:'Dec 15, 2026', title:'Life Day and the Anniversary event are running now',
+  {date:'Dec 15, 2026', title:'Life Day and the Anniversary event arrive with 8.0',
    src:'https://www.swtor.com/info/news/game-update-8-0-masters-of-the-force-is-now-live/', srcName:'swtor.com news',
    body:[
      'Life Day returns with a new reward, the Warm for Winter Loth-Cat Kitten. For the Anniversary, the Dromund Kaas and Coruscant Strongholds cost 1,500 credits each, and Monument to Perseverance decorations come from the Anniversary Vendor by in-game mail. Darth Vindican\'s armor is new on the Cartel Market.',
