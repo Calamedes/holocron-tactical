@@ -38,6 +38,7 @@ a.card:hover{border-color:var(--c1);background:var(--panel2)}
 .pill.imp{color:#ffb3ad;border-color:#5e2420}.pill.rep{color:#a9d2ff;border-color:#1d3e66}
 .pill.tank{color:#9fd0ff}.pill.heal{color:#9ff0c4}.pill.dps{color:#ffc69f}
 .note{border-left:3px solid var(--warn);background:rgba(255,182,72,.07);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;max-width:80ch}
+.note.ok{border-left-color:var(--ok);background:rgba(95,211,154,.07)}
 .note.info{border-color:var(--rep);background:rgba(61,155,255,.07)}
 .note.good{border-color:var(--ok);background:rgba(95,211,154,.07)}
 table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:15px}
