@@ -1,0 +1,228 @@
+/* Tech combat styles: Sniper/Gunslinger, Operative/Scoundrel, Mercenary/Commando, Powertech/Vanguard. Same format as classes-force.js. */
+(() => {
+const S = window.STYLES, D = window.DISC, T = window.SITE.todayintor;
+
+/* ---------------- SNIPER / GUNSLINGER ---------------- */
+S.push({id:'sniper', imp:{cls:'Imperial Agent', ac:'Sniper'}, rep:{cls:'Smuggler', ac:'Gunslinger'}, kind:'Tech', armor:'Medium', range:'Ranged',
+ map:{'Snipe':'Charged Burst','Ambush':'Aimed Shot','Followthrough':'Trickshot','Penetrating Blast':'Penetrating Rounds','Sniper Volley':'Burst Volley','Corrosive Dart':'Vital Shot','Corrosive Grenade':'Shrap Bomb','Cull':'Wounding Shots','Takedown':'Quickdraw','Weakening Blast':'Hemorrhaging Blast','Lethal Shot':'Dirty Blast','Rifle Shot':'Flurry of Bolts','Double Tap Target':'Snake Eyes','Laze Target':'Smuggler\'s Luck','Target Acquired':'Illegal Mods','Adrenaline Probe':'Cool Head','Explosive Probe':'Explosive Charge','Interrogation Probe':'Shock Charge','Series of Shots':'Speed Shot','Electrified Railgun':'Blazing Speed','Plasma Probe':'Incendiary Grenade','Fragmentation Grenade':'Thermal Grenade','Orbital Strike':'XS Freighter Flyby','Entrench':'Hunker Down','Ballistic Shield':'Scrambling Field','Evasion':'Dodge','Shield Probe':'Defense Screen','Advanced Targeting System':'Exploit Vulnerability','Targeting Systems':'Target Hack','Targeted Outbreak':'Heart Beat Acquired','Viral Targeting':'Blood Sights','Integrated Toxins':'Smuggler\'s Chems','Systems Upgrade':'Sequence Break','Ruthless Interrogation':'Repeated Shocks','Corrosive Followthrough':'Vital Trickshot','Exploited Weakness':'Major Hemorrhaging','Cover':'Cover','Imperial Agent':'Smuggler','Sniper':'Gunslinger','Raidbuff':'Raidbuff'}
+});
+
+D.push({id:'marksmanship', style:'sniper', imp:'Marksmanship', rep:'Sharpshooter', role:'dps', dmg:'Burst', diff:2, motif:'crosshair',
+ pal:{imp:['#ff6b5a','#4a1410'], rep:['#ffc857','#56400a']},
+ tag:{imp:'One breath, one trigger pull, one less threat to the Empire.', rep:'Fastest draw in the galaxy, and every shot lands.'},
+ flav:{imp:'Marksmanship is cold precision from cover: lazed, aimed, and over before the target knows you were there.', rep:'Sharpshooters trade bravado for accuracy. Aimed Shot, Trickshot, and a smirk.'},
+ summary:'The classic burst sniper: hard-hitting casts from cover, strong single target, and a well-defined block rotation. New Double Tap Target adds a second guaranteed-crit Ambush.',
+ new83:{active:['Double Tap Target','Replaces {Laze Target}. 60s cooldown, 2 charges. Your next {Ambush} gets +100% crit chance and then automatically fires a critical {Followthrough}.'],
+        passive:['Corrosive Followthrough','{Corrosive Dart} deals more damage; {Followthrough} and {Penetrating Blast} refresh and tick its poison.']},
+ opener:[['Cover','def','pre'],['Corrosive Dart','dot','pre'],['Target Acquired','buff','off'],['Double Tap Target','buff','off'],['Raidbuff / adrenal','buff','off'],['Ambush','burst'],['Followthrough','burst'],['Penetrating Blast','channel'],['Sniper Volley','buff','off'],['Penetrating Blast','channel'],['Followthrough','burst']],
+ openerNote:'TodayinTOR lists a 9-step opener. Its rotation is still a 7.x placeholder, so treat this as a working draft until the 8.0 rotation is posted.',
+ priority:[['If Sniper Volley is ready','{Penetrating Blast} → {Sniper Volley} → {Penetrating Blast} → {Followthrough}.'],['If Sniper Volley is on cooldown','One {Penetrating Blast} → {Followthrough}. Do not double Penetrating Blast.'],['Ambush','With Double Tap Target charges for guaranteed crits.'],['Corrosive Dart','Keep up; the passive refreshes it for you.'],['Under 30%','Double {Snipe}, then {Ambush}.'],['Rifle Shot','Only to fill a gap.']],
+ aoe:['1 enemy: every {Followthrough} on the boss','2 enemies: Followthroughs on the add','Many enemies: spread them from lowest to highest health','{Corrosive Grenade} and {Fragmentation Grenade} on packs'],
+ cds:[['Target Acquired','Armor penetration burst.'],['Adrenaline Probe','Energy refill.'],['Entrench / Ballistic Shield / Evasion','Defensives.']],
+ stats:'dps380', statNote:'Standard 380 DPS line (1.3s GCD).',
+ gear:{tactical:'Overwhelming Offense for single target; Refraction Point for multi-target (splashes {Penetrating Blast} and the next {Followthrough})', implants:'Locked and Loaded (green, +5% ranged/tech) and Berserker\'s (red)', relics:'std'},
+ tips:['Double Tap Target has 2 charges, so you get two big Ambushes per minute.','8.0 buffed {Ambush} by 30% and {Series of Shots} by 10%.'],
+ src:T('marksmanship-sniper')});
+
+D.push({id:'engineering', style:'sniper', imp:'Engineering', rep:'Saboteur', role:'dps', dmg:'Probes and AoE', diff:2, motif:'gear',
+ pal:{imp:['#5ec8ff','#0b2f4a'], rep:['#ffa24a','#552a06']},
+ tag:{imp:'Every battlefield is a workshop, and every enemy a test subject.', rep:'Rig it, wire it, and let it blow at exactly the wrong moment for them.'},
+ flav:{imp:'Engineering turns the Sniper into a walking armory of probes, plasma and railguns: tidy, efficient, devastating.', rep:'Saboteurs never fight fair. Charges, grenades and a speed shot to light the fuse.'},
+ summary:'A hybrid DoT/probe spec that is strong on both single target and AoE. The 8.0 rotation is a simple repeating pattern ending in a grenade.',
+ new83:{active:['Advanced Targeting System','Replaces {Targeting Systems}. 60s cooldown. Your next {Explosive Probe} gets +100% crit chance and spawns a second probe at half strength. Also grants {Systems Upgrade}: +10% damage from probes and {Plasma Probe} for 20s.'],
+        passive:['Ruthless Interrogation','{Series of Shots} refreshes and ticks {Interrogation Probe}; {Electrified Railgun} deals 75% more damage.']},
+ opener:[['Cover','def','pre'],['Plasma Probe','aoe','pre'],['Advanced Targeting System','buff','off'],['Raidbuff / adrenal','buff','off'],['Explosive Probe','probe'],['Interrogation Probe','dot'],['Corrosive Dart','dot'],['Series of Shots','channel'],['Fragmentation Grenade','aoe']],
+ openerNote:'After the opener the rotation is 10 blocks on loop. The mnemonic from the 8.0 guide: "One, two, three, four, Grenade. Six, seven, eight, nine, Grenade."',
+ priority:[['Keep Interrogation Probe ticking','{Series of Shots} now refreshes it for you.'],['Explosive Probe','On cooldown; with Advanced Targeting System for the double probe.'],['Series of Shots','On cooldown.'],['Corrosive Dart','Keep up.'],['Fragmentation Grenade','End every 5-GCD block.'],['Plasma Probe','On cooldown, even on single target.'],['Snipe','Filler; procs Electrified Railgun.']],
+ aoe:['{Plasma Probe} and {Orbital Strike} on packs','{Fragmentation Grenade} every block','{Corrosive Grenade} on large packs'],
+ cds:[['Advanced Targeting System','Double probe + 10% window.'],['Target Acquired','Armor penetration.'],['Ballistic Shield','Group defensive.']],
+ stats:'dps380', statNote:'Standard line, but both recommended implants carry alacrity, so take alacrity off your armor to stay at 1.3s.',
+ gear:{tactical:'Overwhelming Offense (best in slot)', implants:'Locked and Loaded (green) and Energy Regulators (green, +1 energy/s in cover)', relics:'std'},
+ tips:['8.0 gave all probes and {Plasma Probe} +30% damage.','The fixed 5-GCD blocks make this a great spec for learning rhythm.'],
+ src:T('engineering-sniper')});
+
+D.push({id:'virulence', style:'sniper', imp:'Virulence', rep:'Dirty Fighting', role:'dps', dmg:'Damage over time', diff:2, motif:'poison',
+ pal:{imp:['#8cff5a','#1e4a0c'], rep:['#ff5a5a','#4a0e0e']},
+ tag:{imp:'Introduce a toxin and let biology do the rest.', rep:'Shoot low, shoot dirty, and let them bleed out.'},
+ flav:{imp:'Virulence is an Imperial chemist with a rifle. Darts and grenades seed the poison; Cull harvests it.', rep:'Dirty Fighting means no honor and no mercy: bleed them, hemorrhage them, and keep your distance.'},
+ summary:'A ranged DoT spec built on "cross-DoT" blocks that keep every poison up, finished by {Cull}. Good movement and strong in multi-target fights.',
+ new83:{active:['Targeted Outbreak','Replaces {Viral Targeting}. 60s cooldown. +100% crit chance on your next {Cull} and {Takedown}, and {Integrated Toxins} for 10s: poisons auto-crit and tick twice at 25% effectiveness.'],
+        passive:['Exploited Weakness','{Weakening Blast} deals 50% more damage; {Lethal Shot} applies a poison over 18 seconds.']},
+ opener:[['Corrosive Dart','dot','pre'],['Targeted Outbreak','buff','off'],['Raidbuff / adrenal','buff','off'],['Corrosive Grenade','dot'],['Lethal Shot','dot'],['Weakening Blast','burst','off'],['Cull','burst'],['Takedown','exec'],['Series of Shots','channel'],['Cull','burst']],
+ openerNote:'TodayinTOR\'s Virulence rotation is still a 7.x placeholder. The draft above simply loads every poison before the first Targeted Outbreak {Cull}.',
+ priority:[['Cull','After every block of four, with poisons ticking.'],['Weakening Blast','Off the GCD, right before {Cull}.'],['Corrosive Dart / Corrosive Grenade','Keep both up.'],['Lethal Shot','Now applies its own poison through the passive.'],['Takedown','When available.'],['Series of Shots','On cooldown.'],['Rifle Shot / buffs','At 1.3s GCD expect about 1s gaps; fill them.']],
+ aoe:['{Corrosive Grenade} on the pack','{Fragmentation Grenade} and {Orbital Strike}'],
+ cds:[['Targeted Outbreak','Double-tick poison window.'],['Target Acquired','Armor penetration.'],['Evasion / Ballistic Shield','Defensives.']],
+ stats:'dps380', statNote:'Standard 380 DPS line.',
+ gear:{tactical:'Overwhelming Offense (PvE); Ultraviolet Blast for PvP', implants:'Locked and Loaded (green) and Improved Targeting (red)', relics:'std'},
+ tips:['Integrated Toxins makes every poison tick twice for 10s; line up {Cull} inside it.','8.0 lengthened {Cull}\'s cooldown to 10s (from 9s), which shifts the blocks slightly.'],
+ src:T('virulence-sniper')});
+
+/* ---------------- OPERATIVE / SCOUNDREL ---------------- */
+S.push({id:'operative', imp:{cls:'Imperial Agent', ac:'Operative'}, rep:{cls:'Smuggler', ac:'Scoundrel'}, kind:'Tech', armor:'Medium', range:'Melee / mid-range',
+ map:{'Backstab':'Back Blast','Laceration':'Sucker Punch','Veiled Strike':'Bludgeon','Volatile Substance':'Blood Boiler','Crippling Slice':'Shank Shot','Exfiltrate':'Trick Move','Shiv':'Blaster Whip','Corrosive Dart':'Vital Shot','Corrosive Grenade':'Shrap Bomb','Toxic Blast':'Sanguinary Shot','Cull':'Wounding Shots','Overload Shot':'Quick Shot','Rifle Shot':'Flurry of Bolts','Hidden Strike':'Shoot First','Tactical Advantage':'Upper Hand','Stim Boost':'Pugnacity','Experimental Stim':'Truculence','Kolto Probe':'Slow-release Medpac','Kolto Infusion':'Kolto Pack','Kolto Injection':'Underworld Medicine','Surgical Probe':'Emergency Medpac','Kolto Waves':'Kolto Wave','Recuperative Nanotech':'Kolto Cloud','Acid Blade':'Flechette Round','Acid Lash':'Flechette Burst','Corrosive Shots':'Sanguine Shots','Tactical Probe':'Underworld Medpac','Revitalizers':'Surprise Comeback','Double Dose':'Take Two','Enduring Kolto':'Prolonged Prescription','Evasion':'Dodge','Shield Probe':'Defense Screen','Infiltrate':'Disappearing Act','Cloaking Screen':'Disappearing Act','Adrenaline Probe':'Cool Head','Imperial Agent':'Smuggler','Operative':'Scoundrel','Raidbuff':'Raidbuff'}
+});
+
+D.push({id:'concealment', style:'operative', imp:'Concealment', rep:'Scrapper', role:'dps', dmg:'Burst', diff:2, motif:'blade',
+ pal:{imp:['#3ee0b0','#0a3d31'], rep:['#ffb13d','#553705']},
+ tag:{imp:'Cloaked, quiet, and already behind you.', rep:'Fight dirty, fight close, and walk away whistling.'},
+ flav:{imp:'Concealment is the Imperial knife in the dark: acid on the blade, a stim in the veins, and an exit plan.', rep:'Scrappers win bar fights. Sucker punches, blaster-whip cracks and a back blast when nobody is looking.'},
+ summary:'A melee burst spec that opens from stealth and lives on positional attacks from behind. 8.0\'s Experimental Stim adds a big alacrity and crit-damage window.',
+ new83:{active:['Experimental Stim','Replaces {Stim Boost}. 120s cooldown. Grants {Tactical Advantage}, +10% alacrity and +25% crit damage for 15s, +15% armor penetration, a shorter {Backstab} cooldown and stealth-style attacks, plus a weak self-heal. Does not break stealth.'],
+        passive:['Acid Lash','{Laceration} triggers and refreshes {Acid Blade}.']},
+ opener:[['Experimental Stim','buff','pre'],['Raidbuff / adrenal','buff','off'],['Backstab','burst'],['Volatile Substance','buff'],['Laceration','burst'],['Crippling Slice','burst'],['Laceration','burst'],['Exfiltrate','gap'],['Laceration','burst'],['Veiled Strike','burst'],['Laceration','burst'],['Backstab','burst']],
+ openerNote:'From stealth, with the raid buff (TodayinTOR 8.0, Scrapper names on the Republic page): use Experimental Stim, raid buff and adrenal just before {Backstab}. Without the raid buff, move {Exfiltrate} later.',
+ priority:[['Experimental Stim','On cooldown.'],['Backstab','On cooldown (shorter during the stim).'],['Substance combo','After Backstab with {Acid Blade} on the target: {Volatile Substance}, one priority ability, then {Crippling Slice}.'],['Laceration','Spend {Tactical Advantage}.'],['Exfiltrate','To grant Tactical Advantage.'],['Veiled Strike','On cooldown (now 6s).'],['Corrosive Dart','Only when its buff is about to expire.'],['Rifle Shot','Basic attack.']],
+ aoe:['{Corrosive Grenade} and {Overload Shot} for packs; Concealment is weak at sustained AoE'],
+ cds:[['Experimental Stim','Burst, with self-heal.'],['Evasion / Shield Probe','Defensives.'],['Cloaking Screen','Vanish and reset.']],
+ stats:'dps380', statNote:'Standard line, but both implants carry alacrity. Relics differ: Focused Retribution and Serendipitous Assault.',
+ gear:{tactical:'Overwhelming Offense (best in slot)', implants:'Locked and Loaded (green) and Tactician (green)', relics:'Relic of Focused Retribution and Relic of Serendipitous Assault'},
+ tips:['8.0 buffed {Laceration} +20% and slowed {Veiled Strike} to a 6s cooldown.','Experimental Stim does not break stealth, so pre-pop it before the opener.'],
+ src:T('concealment-operative')});
+
+D.push({id:'lethality', style:'operative', imp:'Lethality', rep:'Ruffian', role:'dps', dmg:'Damage over time', diff:2, motif:'poison',
+ pal:{imp:['#a6ff3c','#2a4a08'], rep:['#ff6b4a','#4f150a']},
+ tag:{imp:'Poison, patience, and a dart for every occasion.', rep:'Brawl like a gangster, bleed them like a pro.'},
+ flav:{imp:'Lethality is a chemist with a scattergun: corrosive darts, grenades and Toxic Blast keep the enemy dissolving.', rep:'Ruffians bleed everyone in the cantina and are gone before the bouncer arrives.'},
+ summary:'A mobile DoT spec with high uptime and strong multi-target damage. 8.0 made {Toxic Blast} much stronger through its new passive.',
+ new83:{active:['Experimental Stim','Replaces {Stim Boost}. 120s cooldown. {Tactical Advantage}, +10 energy, +10% alacrity for 15s, and a strong self-heal (6% health every 3s, 30% less damage taken). Poisons gain +30% crit chance and crit damage.'],
+        passive:['Corrosive Shots','{Toxic Blast} deals 75% more damage and restores 2 energy on crits.']},
+ opener:[['Corrosive Dart','dot','pre'],['Experimental Stim','buff','off'],['Raidbuff / adrenal','buff','off'],['Corrosive Grenade','dot'],['Toxic Blast','burst'],['Cull','burst'],['Shiv','resource'],['Toxic Blast','burst'],['Cull','burst']],
+ openerNote:'We did not get the 8.0 Lethality chart from TodayinTOR; this draft follows the 7.x pattern plus the new Corrosive Shots priority.',
+ priority:[['Keep Corrosive Dart and Corrosive Grenade up','Everything scales off them.'],['Cull','Spend {Tactical Advantage} with both poisons up.'],['Toxic Blast','On every proc; now +75% damage.'],['Shiv','Build {Tactical Advantage}.'],['Experimental Stim','On cooldown.'],['Rifle Shot','Filler.']],
+ aoe:['{Corrosive Grenade} spreads the main poison','{Cull} hits poisoned targets hard'],
+ cds:[['Experimental Stim','Big poison crit window and self-heal.'],['Evasion / Shield Probe','Defensives.']],
+ stats:'dps380', statNote:'Standard 380 DPS line.',
+ gear:{tactical:'Pick from the lookup page; check the linked 8.0 guide for the current best', implants:'Locked and Loaded (green) is the safe pick', relics:'std'},
+ tips:['8.0 buffed {Toxic Blast} +20% on top of the 75% passive. It is now a priority button.','The stim\'s self-heal is one of the strongest DPS heals in the game; use it as a defensive too.'],
+ src:T('lethality-operative')});
+
+D.push({id:'medicine', style:'operative', imp:'Medicine', rep:'Sawbones', role:'heal', dmg:'Healing', diff:2, motif:'heal',
+ pal:{imp:['#3effc8','#0a4a3a'], rep:['#7cf06a','#1d4a10']},
+ tag:{imp:'Field medicine for the Empire\'s most valuable assets.', rep:'Not a real doctor, but nobody has died yet.'},
+ flav:{imp:'Medicine is cool, clinical efficiency: probes on the tank, kolto on the wounded, and a stim for the surgeon.', rep:'Sawbones patches you up with whatever is in the medbag, and somehow it always works.'},
+ summary:'A HoT-based healer with strong single-target healing and very good mobility. 8.0\'s Experimental Stim adds a burst window where HoTs tick twice.',
+ new83:{active:['Experimental Stim','Replaces {Stim Boost}. 120s cooldown. {Tactical Advantage} and +10% alacrity for 15s. Your next {Kolto Infusion} or {Kolto Injection} is instant, and HoTs tick twice for 15s at reduced effectiveness.'],
+        passive:['Tactical Probe','Each {Surgical Probe} reduces your next {Kolto Injection} cast by 0.25s; at 3 stacks it is instant.']},
+ opener:[['Kolto Probe','hot','pre'],['Kolto Probe','hot','pre'],['Experimental Stim','buff','off'],['Kolto Infusion','heal'],['Recuperative Nanotech','aoe'],['Surgical Probe','heal'],['Kolto Injection','heal']],
+ openerNote:'Stack two {Kolto Probe}s on the tank before the pull so they are rolling as damage starts.',
+ priority:[['Kolto Probe (2 stacks) on tanks','Keep it rolling.'],['Kolto Infusion','On cooldown for its HoT and {Tactical Advantage}.'],['Recuperative Nanotech','Group AoE on cooldown.'],['Surgical Probe','Spend {Tactical Advantage}; stacks Tactical Probe.'],['Kolto Injection','Big heal, instant at 3 Tactical Probe stacks.'],['Kolto Waves','Group burst AoE.'],['Rifle Shot','When healing is idle; regen energy.']],
+ aoe:['{Recuperative Nanotech} on the stack','{Kolto Waves} for burst','Experimental Stim makes every HoT tick twice'],
+ cds:[['Experimental Stim','Healing burst.'],['Evasion / Shield Probe','Defensives.'],['Adrenaline Probe','Energy.']],
+ stats:'heal', statNote:'Healers: Alacrity 7.54% (1.4s) standard; ~15.4% for the 1.3s high-alacrity build.',
+ gear:{tactical:'Check the lookup page', implants:'Keep 7.x healing implants until 380 (Vulkk notes Operative healers may swap one implant in 8.0)', relics:'Relic of Focused Retribution and Relic of Serendipitous Assault'},
+ tips:['Energy below 60% slows regeneration; keep it in the upper half.','Use Experimental Stim right before predictable raid damage.'],
+ src:T('medicine-operative')});
+
+/* ---------------- MERCENARY / COMMANDO ---------------- */
+S.push({id:'mercenary', imp:{cls:'Bounty Hunter', ac:'Mercenary'}, rep:{cls:'Trooper', ac:'Commando'}, kind:'Tech', armor:'Heavy', range:'Ranged',
+ map:{'Tracer Missile':'Grav Round','Heatseeker Missiles':'Demolition Round','Rail Shot':'High Impact Bolt','Priming Shot':'Vortex Bolt','Blazing Bolts':'Boltstorm','Rapid Shots':'Hammer Shot','Unload':'Full Auto','Thermal Sensor Override':'Reserve Powercell','Vent Heat':'Recharge Cells','Explosive Ventilation':'Unthrottled Recharge','Supercharged Gas':'Supercharged Cell','Death from Above':'Mortar Volley','Sweeping Blasters':'Hail of Bolts','Energy Shield':'Reactive Shield','Kolto Overload':'Adrenaline Rush','Responsive Safeguards':'Echoing Deterrence','Incendiary Missile':'Incendiary Round','Serrated Shot':'Serrated Bolt','Mag Shot':'Mag Bolt','Thermal Detonator':'Assault Plastique','Missile Blast':'Explosive Round','Power Shot':'Charged Bolts','Kolto Shell':'Trauma Probe','Emergency Scan':'Bacta Infusion','Healing Scan':'Advanced Medical Probe','Rapid Scan':'Medical Probe','Kolto Missile':'Kolto Bomb','Progressive Scan':'Successive Treatment','Kolto Shot':'Med Shot','Burning Shot':'Warping Bolt','Running Restoration':'Moving Medicine','Energizer':'Accelerator','Tracer Lock':'Grav Charge','High Velocity Supercharged Gas':'High Velocity Supercharged Cell','Heat':'Energy Cells','Bounty Hunter':'Trooper','Mercenary':'Commando','Raidbuff':'Raidbuff'}
+});
+
+D.push({id:'arsenal', style:'mercenary', imp:'Arsenal', rep:'Gunnery', role:'dps', dmg:'Burst', diff:1, motif:'missile',
+ pal:{imp:['#ffa13d','#55280a'], rep:['#59c3ff','#0c3352']},
+ tag:{imp:'More missiles. Then more missiles.', rep:'Lock the target, charge the cannon, and empty the magazine.'},
+ flav:{imp:'Arsenal is a Mandalorian-grade ordnance locker on legs. Tracer, Heatseeker, Rail Shot, repeat.', rep:'Gunnery is the Trooper\'s pride: a heavy cannon, steady hands, and Grav Rounds stacking toward the perfect shot.'},
+ summary:'The simplest ranged DPS in the game: a short priority list around stacking {Tracer Lock}. 8.0\'s Explosive Ventilation makes Heat management much easier.',
+ new83:{active:['Explosive Ventilation','Replaces {Vent Heat}. 120s cooldown. Your next ability costs no Heat and vents 25 Heat, then you vent 50 more over 6s with {High Velocity Supercharged Gas} active the whole time.'],
+        passive:['Burning Shot','{Priming Shot} applies a burn; {Blazing Bolts}, {Heatseeker Missiles} and {Tracer Missile} tick it.']},
+ opener:[['Tracer Missile','filler','pre'],['Raidbuff / adrenal','buff','off'],['Priming Shot','dot'],['Tracer Missile','filler'],['Heatseeker Missiles','burst'],['Tracer Missile','filler'],['Blazing Bolts','burst'],['Explosive Ventilation','vent','off'],['Rail Shot','burst'],['Unload','channel']],
+ openerNote:'Make sure your raid buff and adrenal are off cooldown before you start. {Rail Shot} only at 5 stacks of {Tracer Lock}.',
+ priority:[['Rail Shot','Only at 5 {Tracer Lock} stacks.'],['Priming Shot','Keep its burn up (Burning Shot).'],['Heatseeker Missiles','On cooldown.'],['Blazing Bolts','On cooldown; builds Burning Bright stacks.'],['Unload','On cooldown.'],['Tracer Missile','Filler, when Heat is under 25 or during Explosive Ventilation.'],['Rapid Shots','Heat-free filler when running hot.']],
+ aoe:['{Sweeping Blasters} and {Death from Above}','{Tracer Missile} already splashes in the tree'],
+ cds:[['Explosive Ventilation','Free Heat and supercharge.'],['Thermal Sensor Override','Free ability.'],['Energy Shield / Kolto Overload / Responsive Safeguards','Defensives.']],
+ stats:'dps380', statNote:'Standard 380 DPS line.',
+ gear:{tactical:'Burning Bright (best in slot): {Blazing Bolts} builds stacks that add +25% each to {Priming Shot}, up to +100%', implants:'Concentrated Fire (red) and Overcharged Cells (green)', relics:'std'},
+ tips:['8.0 buffed {Heatseeker Missiles} +30% and {Priming Shot} +15%.','Gyroscopic Stabilizers is not worth taking now (Vulkk 8.0 analysis).'],
+ src:T('arsenal-mercenary')});
+
+D.push({id:'io', style:'mercenary', imp:'Innovative Ordnance', rep:'Assault Specialist', role:'dps', dmg:'Damage over time', diff:2, motif:'flame',
+ pal:{imp:['#ff6a2a','#4f1704'], rep:['#ffd23d','#584405']},
+ tag:{imp:'Set it on fire. Set the next one on fire too.', rep:'Incendiary rounds and serrated bolts: assault doctrine at its most literal.'},
+ flav:{imp:'Innovative Ordnance is a Bounty Hunter who read the manual and ignored the warnings. Burning, serrated, supercharged.', rep:'Assault Specialists bring the heat close. Plastique, incendiaries and a mag bolt to finish.'},
+ summary:'A DoT and burst hybrid that works at 26 to 30m. It stays at the 1.4s GCD in 8.0. Very strong in movement fights.',
+ new83:{active:['Explosive Ventilation','Replaces {Vent Heat}. 120s cooldown. Next ability costs no Heat and vents 25, then vents 50 more over 6s with {Supercharged Gas} active.'],
+        passive:['Energizer','{Supercharged Gas} and Supercharged Burn last twice as long and are stronger.']},
+ opener:[['Incendiary Missile','dot','pre'],['Raidbuff / adrenal','buff','off'],['Serrated Shot','dot'],['Thermal Detonator','burst'],['Mag Shot','burst'],['Supercharged Gas','buff','off'],['Missile Blast','burst'],['Mag Shot','burst'],['Explosive Ventilation','vent','off'],['Power Shot','filler']],
+ openerNote:'Have raid buff and adrenal ready before you start. Stay 26 to 30m from the target for the full rotation.',
+ priority:[['Keep Incendiary Missile and Serrated Shot up','Continuous Fire refreshes them from your AoE.'],['Mag Shot','On cooldown.'],['Thermal Detonator','On cooldown.'],['Supercharged Gas','At 10 stacks; Energizer doubles its duration.'],['Missile Blast','When available.'],['Power Shot','Filler.'],['Rapid Shots','When Heat is high.']],
+ aoe:['{Sweeping Blasters} refreshes and ticks both DoTs with Continuous Fire','{Death from Above}'],
+ cds:[['Explosive Ventilation','Free Heat and supercharge.'],['Energy Shield / Kolto Overload','Defensives.']],
+ stats:'dps380', statNote:'Stays at 1.4s GCD: Accuracy 2+5, Alacrity 2+3, Crit 6+6 at 380.',
+ gear:{tactical:'Continuous Fire: {Sweeping Blasters} refreshes and ticks {Serrated Shot} and {Incendiary Missile}, once per 2.5s. Overwhelming Offense is the other strong pick.', implants:'Concentrated Fire (red) and Overcharged Cells (green)', relics:'std'},
+ tips:['Energizer doubles your supercharge window; plan big hits inside it.','8.0 raised supercharge alacrity to 1.5% per stack and added +1.5% crit damage per stack.'],
+ src:T('innovative-ordnance-mercenary')});
+
+D.push({id:'bodyguard', style:'mercenary', imp:'Bodyguard', rep:'Combat Medic', role:'heal', dmg:'Healing', diff:1, motif:'heal',
+ pal:{imp:['#ffb347','#553309'], rep:['#5fd39a','#0d4a33']},
+ tag:{imp:'Paid to keep the client alive. You always deliver.', rep:'Medic! The squad never leaves anyone behind.'},
+ flav:{imp:'Bodyguards heal like they shoot: big, loud and from range. Kolto missiles and scans keep the contract alive.', rep:'Combat Medics fix the squad under fire, with probes, bombs and a bacta infusion on demand.'},
+ summary:'A heavy-armor ranged healer with strong burst healing and an easy priority. 8.0 lets {Healing Scan} be cast on the move.',
+ new83:{active:['Explosive Ventilation','Replaces {Vent Heat}. 120s cooldown. Next ability costs no Heat, then vents 50 more over 6s with Supercharged Kolto Gas active.'],
+        passive:['Running Restoration','{Healing Scan} can be used while moving and heals 15% more.']},
+ opener:[['Kolto Shell','def','pre'],['Kolto Missile','aoe','pre'],['Healing Scan','heal'],['Emergency Scan','heal'],['Rapid Scan','heal'],['Progressive Scan','channel']],
+ openerNote:'Kolto Shell on the tank before the pull; {Kolto Missile} as damage starts.',
+ priority:[['Kolto Shell','Keep it on the tank.'],['Healing Scan','On cooldown; now castable while moving.'],['Emergency Scan','On a target in danger.'],['Kolto Missile','Group AoE.'],['Progressive Scan','Channelled group heal.'],['Rapid Scan','Cast heal on Supercharged procs.'],['Kolto Shot','Heat-free filler.']],
+ aoe:['{Kolto Missile} under the group','{Progressive Scan} on stacked players'],
+ cds:[['Explosive Ventilation','Free Heat and a supercharge window.'],['Supercharged Gas','Healing burst.'],['Energy Shield / Kolto Overload','Defensives.']],
+ stats:'heal', statNote:'Healers: Alacrity 7.54% (1.4s) standard; ~15.4% for the 1.3s build.',
+ gear:{tactical:'SC-4 Treatment Scanner (main PvE pick), Kolto Vapors for 16-player groups', implants:'Concentrated Fire (red) and Overcharged Cells (green)', relics:'Relic of Focused Retribution and Relic of Serendipitous Assault'},
+ tips:['Running Restoration makes Bodyguard far more mobile than before; keep casting while you dodge.','Watch Heat; Kolto Shot is free and still heals.'],
+ src:T('bodyguard-mercenary')});
+
+/* ---------------- POWERTECH / VANGUARD ---------------- */
+S.push({id:'powertech', imp:{cls:'Bounty Hunter', ac:'Powertech'}, rep:{cls:'Trooper', ac:'Vanguard'}, kind:'Tech', armor:'Heavy', range:'Melee (10m)',
+ map:{'Rail Shot':'High Impact Bolt','Rocket Punch':'Stockstrike','Magnetic Blast':'Tactical Surge','Thermal Detonator':'Assault Plastique','Energy Burst':'Cell Burst','Flame Sweep':'Explosive Surge','Retractable Blade':'Gut','Shoulder Cannon':'Shoulder Cannon','Personal Heavy Ordnance':'Personal Heavy Ordnance','Personal Heavy Ordnance Salvo':'Personal Heavy Ordnance Salvo','Explosive Fuel':'Battle Focus','Rapid Shots':'Hammer Shot','Incendiary Missile':'Incendiary Round','Flaming Fist':'Shockstrike','Flamethrower':'Pulse Cannon','Searing Wave':'Ion Wave','Flame Burst':'Ion Pulse','Heat Blast':'Energy Blast','Firestorm':'Ion Storm','Heat Screen':'Power Screen','Energy Shield':'Reactive Shield','Kolto Overload':'Adrenaline Rush','Oil Slick':'Riot Gas','Neural Dart':'Neural Surge','Sonic Missile':'Sonic Round','Jet Charge':'Storm','Vent Heat':'Recharge Cells','Ion Gas Cylinder':'Ion Cell','Combustible Gas Cylinder':'Plasma Cell','High Energy Gas Cylinder':'High Energy Cell','Flame Detonation':'Plasma Detonation','Superheated Fuel':'Superheated Cells','Thermal Screen':'Ion Screen','Superheated Flamethrower':'Pulse Generator','Incendiary Missile ':'Incendiary Round','Bounty Hunter':'Trooper','Powertech':'Vanguard','Raidbuff':'Raidbuff'}
+});
+
+D.push({id:'ap', style:'powertech', imp:'Advanced Prototype', rep:'Tactics', role:'dps', dmg:'Burst', diff:2, motif:'missile',
+ pal:{imp:['#ff8a3d','#52260a'], rep:['#4fc7ff','#0b3450']},
+ tag:{imp:'A flamethrower, a wrist rocket, and a missile pod on your shoulder.', rep:'Close the distance, hit hard, and let tactics do the talking.'},
+ flav:{imp:'Advanced Prototype is a walking weapons test. Every punch is a rocket, every rocket a punchline.', rep:'Tactics is disciplined aggression: surge, gut, stockstrike, and a cell burst to end the volley.'},
+ summary:'A close-range burst spec with strong single target and a new missile pod you can fire at will. Heat management is the skill.',
+ new83:{active:['Personal Heavy Ordnance','Replaces {Shoulder Cannon}. 90s cooldown. Loads 6 missiles over time; fire one kinetic missile at a target within 10m up to once per 1.5s. AP also gets {Personal Heavy Ordnance Salvo}, which fires every loaded missile at once.'],
+        passive:['Flame Detonation','When {Flame Sweep} hits a target with a pre-detonated {Thermal Detonator}, it explodes for area damage.']},
+ opener:[['Flame Sweep','aoe','pre'],['Raidbuff / adrenal','buff','off'],['Rail Shot','burst'],['Rocket Punch','burst'],['Thermal Detonator','burst'],['Magnetic Blast','filler'],['Explosive Fuel','buff','off'],['Energy Burst','burst'],['Personal Heavy Ordnance Salvo','missile','off'],['Retractable Blade','dot'],['Magnetic Blast','filler']],
+ openerNote:'Before the boss is pulled, use {Flame Sweep} a few times to build stacks. Otherwise open with {Rail Shot} into {Rocket Punch} so Armor Break goes on immediately.',
+ priority:[['Rail Shot','On cooldown.'],['Thermal Detonator','On cooldown; Flame Sweep can detonate it for AoE.'],['Energy Burst','At full stacks.'],['Retractable Blade','Keep its bleed up.'],['Personal Heavy Ordnance','Fire missiles on cooldown, or Salvo in burst.'],['Rocket Punch','On cooldown.'],['Magnetic Blast','Filler (+20% in 8.0).'],['Rapid Shots','When Heat is high.']],
+ aoe:['{Flame Sweep} detonates {Thermal Detonator} through Flame Detonation','{Death from Above}-style ground AoE where available'],
+ cds:[['Explosive Fuel','Crit burst.'],['Personal Heavy Ordnance Salvo','Dump missiles in the burst window.'],['Energy Shield / Kolto Overload','Defensives.']],
+ stats:'dps380', statNote:'Standard 380 DPS line.',
+ gear:{tactical:'Overwhelming Offense (best in slot)', implants:'Shock Trooper (green) and Mandalorian Armaments (red)', relics:'std'},
+ tips:['Block 1 of the 8.0 rotation always comes first; Heat notes in the guide are worth reading.','Do not let missiles sit fully loaded; an idle pod is wasted damage.'],
+ src:T('advanced-prototype-powertech')});
+
+D.push({id:'pyrotech', style:'powertech', imp:'Pyrotech', rep:'Plasmatech', role:'dps', dmg:'Damage over time', diff:3, motif:'flame',
+ pal:{imp:['#ff4a1f','#4f1005'], rep:['#ad7bff','#2c1458']},
+ tag:{imp:'Burn it down. Then burn down what is left.', rep:'Superheated plasma and an ion wave to sweep the field.'},
+ flav:{imp:'Pyrotech is a Bounty Hunter who believes every problem looks better on fire.', rep:'Plasmatechs wield superheated cells: violet plasma, roaring pulse cannons and ion waves.'},
+ summary:'A close-range burn spec with a long, multi-stage rotation and very high ceiling. The new Personal Heavy Ordnance missiles also set targets on fire.',
+ new83:{active:['Personal Heavy Ordnance','Replaces {Shoulder Cannon}. 90s cooldown, 6 missiles. Each missile also burns the target for 3s, doubled against targets with {Incendiary Missile}.'],
+        passive:['Superheated Fuel','{Explosive Fuel} gives +25% crit chance and crit damage to flame/elemental attacks.']},
+ opener:[['Incendiary Missile','dot','pre'],['Raidbuff / adrenal','buff','off'],['Flamethrower','channel'],['Thermal Detonator','burst'],['Explosive Fuel','buff','off'],['Flaming Fist','burst'],['Rail Shot','burst'],['Personal Heavy Ordnance','missile','off'],['Searing Wave','aoe'],['Flame Burst','filler']],
+ openerNote:'The 8.0 guide stresses the filler priority and "three extra steps". Practise on a dummy; this draft covers the opening burst only.',
+ priority:[['Incendiary Missile','Keep it up; doubles the missile burns.'],['Flamethrower','With the Superheated proc.'],['Thermal Detonator','On cooldown.'],['Rail Shot','On procs.'],['Flaming Fist','On cooldown.'],['Searing Wave','At 5 Flame Dissipation stacks for the 10% buff.'],['Personal Heavy Ordnance','Missiles on cooldown.'],['Flame Burst','Filler.']],
+ aoe:['{Searing Wave}','{Flamethrower} cone'],
+ cds:[['Explosive Fuel','Now a much bigger crit window.'],['Energy Shield / Kolto Overload','Defensives.']],
+ stats:'dps380', statNote:'Standard 380 DPS line.',
+ gear:{tactical:'Flame Dissipation (best in slot): Superheated Flamethrower stacks cut {Searing Wave} cost and at 5 stacks give +10% elemental damage for 20s', implants:'Mandalorian Armaments (red) and Shock Trooper (green)', relics:'std'},
+ tips:['Superheated Fuel turns Explosive Fuel into a major burst window; line up Flamethrower inside it.','Missiles burn twice as hard on {Incendiary Missile} targets.'],
+ src:T('pyrotech-powertech')});
+
+D.push({id:'shieldtech', style:'powertech', imp:'Shield Tech', rep:'Shield Specialist', role:'tank', dmg:'Tank', diff:2, motif:'shield',
+ pal:{imp:['#ff9a3d','#4f2a08'], rep:['#5ab4ff','#0c2f52']},
+ tag:{imp:'Armor, shields and a flamethrower to keep their attention.', rep:'A shield, a cannon, and an unshakable sense of duty.'},
+ flav:{imp:'Shield Tech is a Mandalorian-style bulwark. Heat screens soak the hits; Heat Blast cashes them in.', rep:'Shield Specialists hold the line with power screens and an energy blast for every wave.'},
+ summary:'A shield tank with strong ranged pulls and great AoE threat. 8.0 lets Heat Screen stack to 6 and the new missiles feed screens directly.',
+ new83:{active:['Personal Heavy Ordnance','Replaces {Shoulder Cannon}. 90s cooldown, 6 missiles. Each missile grants a {Heat Screen} charge and cuts {Heat Blast}\'s cooldown by 3.5s.'],
+        passive:['Thermal Screen','{Heat Screen} stacks to 6, and {Heat Blast} only consumes 3.']},
+ opener:[['Ion Gas Cylinder','def','pre'],['Jet Charge','gap'],['Flame Sweep','aoe'],['Rocket Punch','burst'],['Firestorm','channel'],['Sonic Missile','taunt','off'],['Personal Heavy Ordnance','missile','off'],['Heat Blast','burst'],['Rail Shot','burst']],
+ openerNote:'{Jet Charge} into {Flame Sweep} grabs a whole pack. {Sonic Missile} is your AoE taunt for adds already on the DPS.',
+ priority:[['Heat Blast','At 3+ {Heat Screen} stacks.'],['Personal Heavy Ordnance','Missiles on cooldown (screens and Heat Blast cooldown).'],['Rail Shot','On cooldown.'],['Rocket Punch','On cooldown; builds screens.'],['Firestorm','On cooldown.'],['Flame Sweep','On packs.'],['Rapid Shots','Heat-free filler.']],
+ aoe:['{Flame Sweep} and {Firestorm}','{Sonic Missile} AoE taunt','{Oil Slick} to slow damage from packs'],
+ cds:[['Energy Shield','Big damage reduction.'],['Kolto Overload','Emergency heal.'],['Oil Slick','Reduces accuracy of enemies in it.']],
+ stats:'tank', statNote:'Tanks: Shield, Absorb or Defense tertiary stats; Shield Tech favours Shield and Absorb.',
+ gear:{tactical:'Thermal Screen moved into the tree; pick another from the lookup page', implants:'Tank implants from 7.x until 380', relics:'Two tank relics'},
+ tips:['Missiles now feed both screens and Heat Blast; use them freely.','Read the <a href="#new-tank">New Tank guide</a> for threat and positioning basics.'],
+ src:T('shield-tech-powertech')});
+})();
