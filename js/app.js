@@ -64,7 +64,6 @@ function home() {
       <a class="card" href="#new-tank"><h3>New to tanking?</h3><p class="mute">Threat, positioning and cooldowns.</p></a>
       <a class="card" href="#new-healer"><h3>New to healing?</h3><p class="mute">Triage, resources and screen setup.</p></a>
       <a class="card" href="#quiz"><h3>Class picker</h3><p class="mute">Six questions, three spec suggestions.</p></a>
-      <div class="card"><h3>Holocron Tactical</h3><p class="mute small">Domain ideas if you host it later: holocrontactical.com, gcdcantina.com, ryloth-relay.net, or ataruandalacrity.com.</p></div>
     </aside></div></section>`;
 }
 
@@ -215,9 +214,9 @@ function keybindsPage() {
    <label for="kbsel" class="small mute">Pick a spec</label><br><select id="kbsel" class="search">${opts}</select><div id="kbout"></div>
    <h2>How the layout works</h2>
    <div class="grid"><div class="card"><h3>1-5, V, R: rotation</h3><p class="mute">Filled from the spec's priority list, top to bottom. Abilities already on F, G or T are not repeated, so a slot can show as free.</p></div>
-   <div class="card"><h3>6: defensives</h3><p class="mute">6 is the biggest personal defensive; Shift+6 and Ctrl+6 are the next two.</p></div>
+   <div class="card"><h3>6: defensives</h3><p class="mute">6 is the biggest personal defensive. The second is on mouse Up-Left and the third on Ctrl+6.</p></div>
    <div class="card"><h3>G and T</h3><p class="mute">G is the main burst cooldown (Shift+G raid buff/adrenal). T is the primary AoE with two more on Shift and Ctrl.</p></div>
-   <div class="card"><h3>Mouse grid</h3><p class="mute">Mid-Left stealth, Mid-Mid interrupt, Low-Left auto-run, Shift+Low-Left speed, Ctrl+Low-Left mount. The top row and Shift/Ctrl+Mid-Mid hold class utility like stuns and pulls.</p></div></div>
+   <div class="card"><h3>Mouse grid</h3><p class="mute">Mid-Left stealth, Mid-Mid interrupt, Low-Left auto-run, Shift+Low-Left speed, Ctrl+Low-Left mount. Up-Left is the second defensive. The rest of the top row and Shift/Ctrl+Mid-Mid hold class utility like stuns and pulls.</p></div></div>
    <div class="note info">Classes with no real stealth get a useful substitute on Shift+V (for example Phase Walk, Entrench or a jump), and Mid-Left is left free.</div></div>`;
 }
 
@@ -368,6 +367,8 @@ function route() {
   app.innerHTML = html; setNav(nav); window.scrollTo(0, 0); after(h);
 }
 function after(h) {
+  /* phone layout hides table headers, so each cell carries its column name for the CSS to show */
+  document.querySelectorAll('table.stack').forEach(tb => { const hs = [...tb.querySelectorAll('thead th')].map(x => x.textContent.trim()); tb.querySelectorAll('tbody td').forEach(td => { const l = hs[td.cellIndex]; if (l) td.dataset.l = l; }); });
   const bb = $('#balbars'); if (bb) bb.innerHTML = barRows([['Bloody Slashes (Mara)', 100, '+70%'],['Ravage (Jugg/Mara)', 43, '+30%'],['Ambush (Sniper)', 43, '+30%'],['Heatseeker (Merc)', 43, '+30%'],['Jugg bleeds/burns', 36, '+25%'],['Raging Burst', 29, '+20%'],['Toxic Blast (Op)', 29, '+20%'],['Stormwatch (Sorc)', 94, '−66%']]);
   const ir = $('#irbars'); if (ir) ir.innerHTML = barRows([['352 green', 18, 'start'],['356 blue', 30, ''],['362 milestone', 46, 'Shards'],['370 breakpoint', 68, 'alts'],['372 purple', 74, 'Shards'],['380 max', 100, 'stats']]);
   const hb = $('#healbars'); if (hb) hb.innerHTML = barRows([['Tank', 60, 'most'],['Group / raid', 30, ''],['Yourself', 10, 'always']]);
