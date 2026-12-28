@@ -15,7 +15,9 @@ const tr = (st, fac) => {
   if (fac !== 'rep') return n => n;
   const keys = Object.keys(st.map).filter(k => k.trim() && k !== st.map[k]).sort((a, b) => b.length - a.length);
   const rx = rxCache[st.id] ||= new RegExp('(?<![A-Za-z\'])(' + keys.map(k => k.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z])', 'g');
-  return n => String(n).replace(rx, m => st.map[m] ?? st.map[m + ' '] ?? m);
+  return n => String(n).replace(rx, m => st.map[m] ?? st.map[m + ' '] ?? m)
+    /* the new name may need the other article: "a Tactical Advantage" but "an Upper Hand" */
+    .replace(/(?<![A-Za-z'])([Aa])n?( \{?)(?=([A-Z][a-z]))/g, (_, a, gap, next) => a + (/^[AEIOU]/.test(next) ? 'n' : '') + gap);
 };
 const fill = (txt, t) => t(String(txt)).replace(/\{([^}]+)\}/g, (_, n) => `<b>${n}</b>`);
 const plain = txt => String(txt).replace(/\{([^}]+)\}/g, '$1');
@@ -144,20 +146,20 @@ function spec(id, fac) {
   const list = a => `<ul>${a.map(x => `<li>${f(x)}</li>`).join('')}</ul>`;
   const ico = k => ART.icon(k, c1).replace('<svg', '<svg width="22" height="22" class="hic"');
   const glance = [['New active', esc(t(d.new83.active[0]))], ['New passive', esc(t(d.new83.passive[0]))], ['Tactical', f(brief(d.gear.tactical))], ['Implants', f(brief(d.gear.implants).replace(/ and (?=[A-Z])(?!Loaded)/, ' + '))],
-    d.role === 'tank' ? ['Stats', d.glanceStats || 'Shield, Absorb, Defense'] : ['Stats', `110% Accuracy, ${gcd(d)} GCD, then Critical`], d.role === 'dps' ? ['Execute', `Under ${d.exPct || 30}% health`] : null].filter(Boolean);
+    d.role === 'tank' ? ['Stats', d.glanceStats || 'Shield, Absorb, Defense'] : ['Stats', `110% Accuracy, ${gcd(d)} GCD, then Critical`], d.role === 'dps' && d.exPct !== 0 ? ['Execute', `Under ${d.exPct || 30}% health`] : null].filter(Boolean);
   const secs = [
     ['ov', 'Overview', `<h2>Overview</h2><p>${f(d.summary)}</p>
      <h3>New at level 83</h3>
      <div class="cols"><div class="box"><h4>${ico('burst')}Active: ${esc(t(d.new83.active[0]))}</h4><p>${f(d.new83.active[1])}</p></div>
       <div class="box"><h4>${ico('proc')}Passive: ${esc(t(d.new83.passive[0]))}</h4><p>${f(d.new83.passive[1])}</p></div></div>`],
     ['op', 'Opener', `<h2>Opener</h2>
-     ${d.chart8 ? `<div class="note ok"><b>Rotation status:</b> updated for 8.0 on December 27, 2026, from <a href="${src}">Zhorrua's rotation chart on TodayinTOR</a>. The explanations are ours.</div>` : `<div class="note"><b>Rotation status:</b> written from ${d.rot ? 'the text guides listed under Sources (7.9 and 6.x), updated with the 8.0 changes' : 'the text of TodayinTOR\'s guide, the 8.0 patch notes and established 7.x play'}. It has not been updated from <a href="${d.src}">TodayinTOR's 8.0 rotation chart</a> yet, so follow the chart where the two differ.</div>`}
+     ${d.chart8 ? `<div class="note ok"><b>Rotation status:</b> updated for 8.0 on ${d.chart8 === true ? 'December 27, 2026' : d.chart8}, from <a href="${src}">Zhorrua's rotation chart on TodayinTOR</a>. The explanations are ours.</div>` : d.rotNote ? `<div class="note${d.rotOk ? ' ok' : ''}"><b>Rotation status:</b> ${f(d.rotNote)}</div>` : `<div class="note"><b>Rotation status:</b> written from ${d.rot ? 'the text guides listed under Sources (7.9 and 6.x), updated with the 8.0 changes' : 'the text of TodayinTOR\'s guide, the 8.0 patch notes and established 7.x play'}. It has not been updated from <a href="${d.src}">TodayinTOR's 8.0 rotation chart</a> yet, so follow the chart where the two differ.</div>`}
      <div class="box"><div class="chain">${d.opener.map((o, i) => chip(t, o, i) + (i < d.opener.length-1 ? '<span class="arrow" aria-hidden="true">›</span>' : '')).join('')}</div>
       <div class="legend"><span><i class="p"></i>Before the pull</span><span><i class="o"></i>Off the GCD (weave it in)</span><span><i></i>On the GCD</span></div></div>
      <p>${f(d.openerNote)}</p>
      <details><summary>Opener as a text list</summary><ol>${d.opener.map(o => `<li>${esc(t(o[0]))}${kbText(t, o[0])}${o[2]==='pre'?' (pre-pull)':o[2]==='off'?' (off GCD)':''}</li>`).join('')}</ol></details>`],
     d.rot && ['rot', 'Full rotation', rotSection(d, t, f)],
-    d.rot && ['ex', 'Execute', `<h2>Execute phase (under ${d.exPct || 30}%)</h2>${list(d.execute)}`],
+    d.rot && d.execute && ['ex', 'Execute', `<h2>Execute phase (under ${d.exPct || 30}%)</h2>${list(d.execute)}`],
     ['pr', d.rot ? 'Quick priority' : 'Priority', `<h2>${d.rot ? 'Quick priority' : 'Priority loop'}</h2><p>After the opener, press the highest ability on this list that is ready.</p>
      <div class="prio"><ol class="ladder">${d.priority.map((p, i) => `<li style="--i:${i}"><div><b>${f(t(p[0]))}${p[0].split(' / ').map(n => kbText(t, n.replace(/ \(.*\)$/, ''))).join('')}</b><span>${f(p[1])}</span></div></li>`).join('')}</ol>
      <div class="loopbox">${loopSvg(d.priority.slice(0, 6).map(p => plain(t(p[0]))), c1, c2)}</div></div>`],

@@ -85,7 +85,9 @@ window.ART = (() => {
 
   // Boss diagram from a tiny spec. Coordinates 0-100.
   // d = {shape:'circle'|'rect'|'ring', items:[...]} items: {t:'boss'|'tank'|'heal'|'dps'|'add'|'haz'|'safe'|'arrow'|'txt'|'zone', ...}
+  let nDiag=0;
   const diagram = (d, label) => {
+    const ah='ah'+(++nDiag); // one arrowhead id per diagram, so two can share a page
     const W=560,H=d.h||380,s=x=>x*W/100,t=y=>y*H/100;
     let g='';
     const fl = d.shape==='circle'||d.shape==='ring' ? `<ellipse cx="${W/2}" cy="${H/2}" rx="${W*.46}" ry="${H*.44}" fill="#121822" stroke="#3a4658" stroke-width="2"/>${d.shape==='ring'?`<ellipse cx="${W/2}" cy="${H/2}" rx="${W*.16}" ry="${H*.15}" fill="#05070a" stroke="#ff6b6b" stroke-dasharray="6 6"/>`:''}`
@@ -100,7 +102,7 @@ window.ART = (() => {
         if (it.l) g+=`<text x="${it.w?x+s(it.w)/2:x}" y="${it.w?y+t(it.h)/2+5:y+5}" fill="${c}" font-size="13" text-anchor="middle" font-family="Inter,sans-serif">${it.l}</text>`;
       } else if (it.t==='arrow') {
         const x2=s(it.x2), y2=t(it.y2);
-        g+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${it.c||'#e8b75a'}" stroke-width="2.5" marker-end="url(#ah)" stroke-dasharray="${it.dash?'6 5':'0'}"/>`;
+        g+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${it.c||'#e8b75a'}" stroke-width="2.5" marker-end="url(#${ah})" stroke-dasharray="${it.dash?'6 5':'0'}"/>`;
         if (it.l) g+=`<text x="${(x+x2)/2}" y="${(y+y2)/2-7}" fill="${it.c||'#e8b75a'}" font-size="12.5" text-anchor="middle" font-family="Inter,sans-serif">${it.l}</text>`;
       } else if (it.t==='txt') {
         g+=`<text x="${x}" y="${y}" fill="${it.c||'#9aa7b8'}" font-size="${it.fs||13}" text-anchor="middle" font-family="Inter,sans-serif">${it.l}</text>`;
@@ -115,7 +117,7 @@ window.ART = (() => {
         if (it.l) g+=`<text x="${x}" y="${y+26}" fill="${c}" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">${it.l}</text>`;
       }
     }
-    return `<svg class="diagram" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#e8b75a"/></marker></defs>${fl}${g}</svg>`;
+    return `<svg class="diagram" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><defs><marker id="${ah}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#e8b75a"/></marker></defs>${fl}${g}</svg>`;
   };
 
   return {icon, motif, emblem, hero, diagram};
