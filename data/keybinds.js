@@ -1,7 +1,7 @@
 /* Keybind maps for Scotty's layout.
    Keyboard: 1-5, V, R = rotation · 6 = main defensive · F = spammable · G = cooldown · T = primary AoE · Shift+V = battle-stealth.
    Shift+<key> and Ctrl+<key> = extra buttons of the same category. There is no Shift+6: the second defensive goes on mouse Up-Left.
-   Mouse side grid (3 rows × 3): Mid-Left = stealth, Mid-Mid = interrupt, Low-Left = auto-run, Shift+Low-Left = speed boost, Ctrl+Low-Left = mount.
+   Mouse side grid (3 rows × 3): Mid-Left = stealth (Sniper: Take Cover, with Crouch on Shift+Mid-Left; Marauder: Force Charge), Mid-Mid = interrupt, Low-Left = auto-run, Shift+Low-Left = speed boost, Ctrl+Low-Left = mount.
    Names are Imperial; Republic pages translate them with the combat style's name map. */
 window.KB_LAYOUT = {
   rot: ['1','2','3','4','5','V','R'],
@@ -13,7 +13,7 @@ window.KIT = {
   assassin:  {def:['Deflection','Force Shroud','Mass Mind Control'], stealth:'Stealth', bstealth:'Force Cloak', interrupt:'Jolt', speed:'Force Speed', extra:{'Shift+Mid-Mid':'Electrocute','Ctrl+Mid-Mid':'Whirlwind','Mid-Right':'Phantom Stride','Up-Mid':'Unbreakable Will','Low-Mid':'Force Pull'}},
   juggernaut:{def:['Saber Ward','Endure Pain','Invincible'], stealth:null, bstealth:'Intercede', interrupt:'Disruption', speed:'Force Charge', extra:{'Shift+Mid-Mid':'Force Choke','Ctrl+Mid-Mid':'Backhand','Up-Left':'Force Push','Up-Mid':'Unleash','Up-Right':'Blind to Pain'}},
   marauder:  {def:['Cloak of Pain','Saber Ward','Undying Rage'], stealth:null, bstealth:'Force Camouflage', interrupt:'Disruption', speed:'Predation', extra:{'Shift+Mid-Mid':'Force Choke','Ctrl+Mid-Mid':'Intimidating Roar','Mid-Left':'Force Charge','Up-Mid':'Unleash','Up-Right':'Bloodthirst'}},
-  sniper:    {def:['Shield Probe','Countermeasures','Ballistic Shield'], stealth:null, bstealth:'Entrench', interrupt:'Distraction', speed:'Covered Escape', extra:{'Shift+Mid-Mid':'Leg Shot','Ctrl+Mid-Mid':'Cover Pulse','Mid-Right':'Crouch','Up-Mid':'Adrenaline Probe','Up-Right':'Diversion','Low-Mid':'Meticulous Preparation','Low-Right':'Escape'}},
+  sniper:    {def:['Shield Probe','Countermeasures','Ballistic Shield'], stealth:null, bstealth:'Entrench', interrupt:'Distraction', speed:'Covered Escape', extra:{'Shift+Mid-Mid':'Leg Shot','Ctrl+Mid-Mid':'Cover Pulse','Mid-Left':'Take Cover','Shift+Mid-Left':'Crouch','Up-Mid':'Adrenaline Probe','Up-Right':'Diversion','Low-Mid':'Meticulous Preparation','Low-Right':'Escape'}},
   operative: {def:['Shield Probe','Evasion','Medpac'], stealth:'Stealth', bstealth:'Cloaking Screen', interrupt:'Distraction', speed:'Exfiltrate', extra:{'Shift+Mid-Mid':'Sleep Dart','Mid-Right':'Holotraverse','Up-Mid':'Adrenaline Probe','Up-Right':'Toxin Scan','Low-Mid':'Kolto Infusion','Low-Right':'Escape'}},
   mercenary: {def:['Energy Shield','Kolto Overload','Responsive Safeguards'], stealth:null, bstealth:'Rocket Out', interrupt:'Disabling Shot', speed:'Hydraulic Overrides', extra:{'Shift+Mid-Mid':'Electro Dart','Ctrl+Mid-Mid':'Concussion Missile','Up-Left':'Jet Boost','Up-Mid':'Thermal Sensor Override','Up-Right':'Determination'}},
   powertech: {def:['Energy Shield','Kolto Overload',null], stealth:null, bstealth:'Jet Charge', interrupt:'Quell', speed:'Hydraulic Overrides', extra:{'Shift+Mid-Mid':'Electro Dart','Ctrl+Mid-Mid':'Carbonize','Up-Left':'Grapple','Up-Mid':'Determination','Up-Right':'Oil Slick'}}

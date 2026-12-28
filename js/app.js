@@ -242,7 +242,7 @@ function keybindsPage() {
    <div class="card"><h3>6: defensives</h3><p class="mute">6 is the biggest personal defensive. The second is on mouse Up-Left and the third on Ctrl+6.</p></div>
    <div class="card"><h3>G and T</h3><p class="mute">G is the main burst cooldown (Shift+G raid buff/adrenal). T is the primary AoE with two more on Shift and Ctrl.</p></div>
    <div class="card"><h3>Mouse grid</h3><p class="mute">Mid-Left stealth, Mid-Mid interrupt, Low-Left auto-run, Shift+Low-Left speed, Ctrl+Low-Left mount. Up-Left is the second defensive. The rest of the top row and Shift/Ctrl+Mid-Mid hold class utility like stuns and pulls.</p></div></div>
-   <div class="note info">Classes with no real stealth get a useful substitute on Shift+V (for example Phase Walk, Entrench or a jump), and Mid-Left is left free.</div></div>`;
+   <div class="note info">Classes with no real stealth get a useful substitute on Shift+V (for example Phase Walk, Entrench or a jump). Mid-Left then holds something else or stays free: Snipers and Gunslingers have Take Cover there with Crouch on Shift+Mid-Left, and Marauders and Sentinels have their leap.</div></div>`;
 }
 
 /* ---------- Flashpoints and Operations ---------- */
