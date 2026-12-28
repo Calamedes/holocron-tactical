@@ -206,10 +206,9 @@ function kbRows(d, fac) {
   const t = n => n == null ? null : (fac === 'rep' ? (KB_REP[n] ?? t0(n)) : n);
   const R = {};
   const put = (key, cat, ab) => { R[key] = {cat, ab: ab ? t(ab) : null}; };
-  const used = new Set([b.f, ...b.g, ...b.t]), def = b.def || k.def, extra = {...k.extra, ...(b.extra || {})};
+  const used = new Set([b.f, ...b.g, ...b.t]), def = b.def || k.def;
   KB_LAYOUT.rot.forEach((key, i) => { const ab = b.rot[i]; put(key, 'rot', ab && !used.has(ab) ? ab : null); });
   (b.srot || []).forEach((ab, i) => put('Shift+' + KB_LAYOUT.rot[i], 'rot', ab));
-  const bound = new Set([...b.rot, ...(b.srot || []), b.f, b.sf, ...b.g, ...b.t, ...def]);
   put('6', 'def', def[0]); put('Up-Left', 'def', def[1]); put('Ctrl+6', 'def', def[2]);
   put('F', 'fill', b.f); if (b.sf) put('Shift+F', 'fill', b.sf);
   ['G', 'Shift+G', 'Ctrl+G'].forEach((key, i) => put(key, 'cd', b.g[i]));
@@ -217,19 +216,28 @@ function kbRows(d, fac) {
   put('Shift+V', 'stealth', k.bstealth);
   if (k.stealth) put('Mid-Left', 'stealth', k.stealth); put('Mid-Mid', 'util', k.interrupt);
   put('Low-Left', 'move', 'Auto-run'); put('Shift+Low-Left', 'move', k.speed); put('Ctrl+Low-Left', 'move', 'Mount');
-  const spare = ['Mid-Right','Low-Mid','Low-Right','Up-Mid','Up-Right'];
-  Object.entries(extra).forEach(([key, ab]) => { if (bound.has(ab)) return; if (R[key]) { key = spare.find(x => !R[x] && !(x in extra)) || spare.find(x => !R[x]); if (!key) return; } put(key, 'util', ab); });
+  Object.entries(k.fix || {}).forEach(([key, ab]) => put(key, 'util', ab));
+  /* everything else: first free key in KB_LAYOUT.order (keyboard, Shift+keyboard, then mouse) */
+  const bound = new Set(Object.values(R).map(r => r.ab)), catOf = ab => Object.keys(KB_CAT).find(c => KB_CAT[c].includes(ab)) || 'util';
+  [...(b.more || []), ...(b.fill || k.fill), ...(b.last || []), ...(k.swap || [])].forEach(ab => {
+    const key = !bound.has(t(ab)) && KB_LAYOUT.order.find(x => !R[x]?.ab); if (!key) return;
+    put(key, catOf(ab), ab); bound.add(t(ab));
+  });
   R['Low-Left'].ab = 'Auto-run'; R['Ctrl+Low-Left'].ab = 'Mount';
   return R;
 }
 function keyboard(d, fac) {
   const R = kbRows(d, fac), id = 'kb' + d.id;
+  const t = tr(styleOf(d.style), fac), nm = n => fac === 'rep' ? (KB_REP[n] ?? t(n)) : n, has = new Set(Object.values(R).map(r => r.ab));
+  const picks = (BINDS[d.id].tree || KIT[d.style].tree).map(g => g.map(nm).filter(n => has.has(n))).filter(g => g.length);
+  const pickNote = picks.length ? `<div class="note info"><b>Ability-tree picks:</b> these keys work only if you chose the ability in your tree. ${picks.map(g => g.length > 1 ? `Only one of ${g.slice(0, -1).map(n => `<b>${esc(n)}</b>`).join(', ')}${g.length > 2 ? ',' : ''} or <b>${esc(g[g.length - 1])}</b> at a time` : `<b>${esc(g[0])}</b>`).join('; ')}.</div>` : '';
   const keyRow = layer => ['1','2','3','4','5','6','R','T','F','G','V'].filter(k => !(layer === 'Shift' && k === '6')).map(k => { const key = layer ? layer + '+' + k : k, r = R[key]; return `<div class="key ${r ? 'c-' + r.cat : 'c-free'}"><span class="kk">${esc(key)}</span><span class="ka">${r && r.ab ? esc(r.ab) : '<i>free</i>'}</span></div>`; }).join('');
   const mouse = layer => ['Up','Mid','Low'].map(rw => ['Left','Mid','Right'].map(c => { const key = (layer ? layer + '+' : '') + rw + '-' + c, r = R[key]; return `<div class="key ${r ? 'c-' + r.cat : 'c-free'}"><span class="kk">${rw}-${c}</span><span class="ka">${r && r.ab ? esc(r.ab) : '<i>free</i>'}</span></div>`; }).join('')).join('');
   const layers = ['', 'Shift', 'Ctrl'];
   return `<div class="box kbbox"><div class="fac" role="group" aria-label="Modifier layer">${layers.map((l, i) => `<button class="all" data-kbl="${i}" data-kb="${id}" aria-pressed="${i === 0}">${l || 'No modifier'}</button>`).join('')}</div>
    ${layers.map((l, i) => `<div class="kbl" data-kb="${id}" data-l="${i}" ${i ? 'hidden' : ''}><div class="kbgrid">${keyRow(l)}</div><h3 style="margin-top:16px">Mouse side buttons ${l ? '(' + l + ')' : ''}</h3><div class="mgrid">${mouse(l)}</div></div>`).join('')}
    <div class="legend" style="margin-top:12px">${Object.entries(KB_LAYOUT.cats).map(([c, n]) => `<span><i class="c-${c}"></i>${n}</span>`).join('')}</div></div>
+   ${pickNote}
    <details><summary>Keybinds as a list</summary><table class="stack"><thead><tr><th>Key</th><th>Ability</th><th>Type</th></tr></thead><tbody>${Object.entries(R).filter(([, r]) => r.ab).map(([k, r]) => `<tr><td>${esc(k)}</td><td>${esc(r.ab)}</td><td>${KB_LAYOUT.cats[r.cat]}</td></tr>`).join('')}</tbody></table></details>`;
 }
 function keybindsPage() {
@@ -238,10 +246,11 @@ function keybindsPage() {
    <p class="lede">Every spec mapped onto your keys: rotation on 1-5, V and R, the main defensive on 6, your spammable on F, cooldowns on G, AoE on T, battle-stealth on Shift+V, and stealth, interrupt and movement on the mouse's side buttons. Shift and Ctrl hold more of the same category.</p>
    <label for="kbsel" class="small mute">Pick a spec</label><br><select id="kbsel" class="search">${opts}</select><div id="kbout"></div>
    <h2>How the layout works</h2>
-   <div class="grid"><div class="card"><h3>1-5, V, R: rotation</h3><p class="mute">Filled from the spec's priority list, top to bottom. Abilities already on F, G or T are not repeated, so a slot can show as free.</p></div>
+   <div class="grid"><div class="card"><h3>1-5, V, R: rotation</h3><p class="mute">Filled from the spec's priority list, top to bottom. Abilities already on F, G or T are not repeated.</p></div>
    <div class="card"><h3>6: defensives</h3><p class="mute">6 is the biggest personal defensive. The second is on mouse Up-Left and the third on Ctrl+6.</p></div>
    <div class="card"><h3>G and T</h3><p class="mute">G is the main burst cooldown (Shift+G raid buff/adrenal). T is the primary AoE with two more on Shift and Ctrl.</p></div>
-   <div class="card"><h3>Mouse grid</h3><p class="mute">Mid-Left stealth, Mid-Mid interrupt, Low-Left auto-run, Shift+Low-Left speed, Ctrl+Low-Left mount. Up-Left is the second defensive. The rest of the top row and Shift/Ctrl+Mid-Mid hold class utility like stuns and pulls.</p></div></div>
+   <div class="card"><h3>Fill order</h3><p class="mute">Every other ability takes the first free key: 1-5, V, R, F, G and T, then the same keys with Shift. The mouse is used only when those are full.</p></div>
+   <div class="card"><h3>Mouse grid</h3><p class="mute">Mid-Left stealth, Mid-Mid interrupt, Low-Left auto-run, Shift+Low-Left speed, Ctrl+Low-Left mount. Up-Left is the second defensive. The other buttons take whatever does not fit on the keyboard, starting with Mid-Right.</p></div></div>
    <div class="note info">Classes with no real stealth get a useful substitute on Shift+V (for example Phase Walk, Entrench or a jump). Mid-Left then holds something else or stays free: Snipers and Gunslingers have Take Cover there with Crouch on Shift+Mid-Left, and Marauders and Sentinels have their leap.</div></div>`;
 }
 
