@@ -13,7 +13,7 @@ Content rules
 - Be honest about gaps. Where a rotation is built from rules rather than a published sequence, the page says so.
 
 My keybind layout (data/keybinds.js, kbRows() in app.js). Follow these rules exactly:
-- 1-5, V, R: rotation. 6: main defensive. There is NO Shift+6; the second defensive goes on mouse Up-Left, the third on Ctrl+6.
+- 1-5, V, R: rotation. 6: main defensive. There is NO Shift+1 to Shift+6 on any spec; the second defensive goes on mouse Up-Left, the third on Ctrl+6.
 - F: spammable; Shift+F: a secondary spammable. G: cooldowns (Shift+G, Ctrl+G more). T: primary AoE (Shift+T, Ctrl+T more). Shift+V: battle-stealth.
 - Shift/Ctrl + a key = more of that key's category.
 - Mouse 3×3 side grid (Up/Mid/Low × Left/Mid/Right): Mid-Left stealth, Mid-Mid interrupt, Low-Left auto-run, Shift+Low-Left speed boost, Ctrl+Low-Left mount.
