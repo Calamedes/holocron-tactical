@@ -103,7 +103,7 @@ window.TRAINER = (() => {
 
     /* ---------- rotation: a small simulation of the priority list ---------- */
     function rotation() {
-      const PD = own('Payday'), FT = own('Flamethrower'), PHO = own('Personal Heavy Ordnance'), big = opts.level >= 83, total = 30;
+      const PD = own('Payday'), FT = own('Heavy Flamethrower'), PHO = own('Personal Heavy Ordnance'), big = opts.level >= 83, total = 30;
       const s = {cd: {}, cells: 100, scr: 0, absorb: 0, proc: false, engine: 0, free: 0, reset: 0, adds: 0, miss: PHO ? (big ? 6 : 4) : 0, n: 0, shot: false};
       const cd = n => s.cd[n] || 0, ready = (n, cost = 0) => own(n) === n && cd(n) <= 0 && s.cells >= cost;
       const screen = () => { if (opts.level < 35) return; s.scr = Math.min(big ? 6 : 3, s.scr + 1); if (PD) s.cd[PD] = cd(PD) - 1; };
@@ -127,7 +127,7 @@ window.TRAINER = (() => {
       const use = n => {
         let sec = GCD;
         if (n === PD) { s.scr = Math.max(0, s.scr - 3); s.cd[n] = 15; s.absorb = 6; return; }
-        if (n === FT) { s.cd[n] = 18; if (!s.proc) s.cells -= 28; s.proc = false; if (n === 'Flamethrower') sec = 3; }
+        if (n === FT) { s.cd[n] = 18; if (!s.proc) s.cells -= 28; s.proc = false; if (n === 'Heavy Flamethrower') sec = 3; }
         else if (n === 'Rocket Punch') { s.cd[n] = 9; s.cells -= 15; if (opts.level >= 23) screen(); }
         else if (n === 'Rail Shot') { s.cd[n] = 15; s.cells -= 15; if (opts.level >= 23) screen(); }
         else if (n === 'Shatter Slug') { s.cd[n] = 9; s.cells -= 15; }
@@ -169,11 +169,11 @@ window.TRAINER = (() => {
       stop(); const dr = DRILLS[opts.drill]; $('#trstart').hidden = opts.drill !== 'opener'; $('#trgo').textContent = 'Start'; $('#trstate').innerHTML = ''; $('#trscore').textContent = '';
       $('#trprompt').innerHTML = `<b>${dr[0]}</b><span>${dr[1]}</span>`;
       chain();
-      msg(opts.drill === 'opener' && opts.start !== 'far' ? txt(opts.level < 43 ? 'The {Flamethrower} reset is a level 43 passive, so below that it stays on its 18s cooldown.' : opts.start === 'near' ? 'For when {Flamethrower} lights up again after your first few attacks.' : 'For when {Flamethrower} is still on cooldown after {Rail Shot}.') : opts.drill === 'absorb' && opts.level < 83 ? txt('Below level 83, {Energy Yield} does not reset {Payday}, so the last step waits for its own cooldown.') : ''); pad();
+      msg(opts.drill === 'opener' && opts.start !== 'far' ? txt(opts.level < 43 ? 'The {Heavy Flamethrower} reset is a level 43 passive, so below that it stays on its 18s cooldown.' : opts.start === 'near' ? 'For when {Heavy Flamethrower} lights up again after your first few attacks.' : 'For when {Heavy Flamethrower} is still on cooldown after {Rail Shot}.') : opts.drill === 'absorb' && opts.level < 83 ? txt('Below level 83, {Energy Yield} does not reset {Payday}, so the last step waits for its own cooldown.') : ''); pad();
     }
     function start() {
       stop(); chain(); $('#trgo').textContent = 'Stop'; msg('');
-      if (opts.drill === 'opener') sequence(steps(T.opener[startKey()]), {done: startKey() === 'noreset' && own('Explosive Fuel') ? 'Go to the priority list. Save {Explosive Fuel} for the moment {Flamethrower} is back.' : 'Now go to the priority list.'});
+      if (opts.drill === 'opener') sequence(steps(T.opener[startKey()]), {done: startKey() === 'noreset' && own('Explosive Fuel') ? 'Go to the priority list. Save {Explosive Fuel} for the moment {Heavy Flamethrower} is back.' : 'Now go to the priority list.'});
       else if (opts.drill === 'absorb') { const l = steps(opts.level >= 83 ? T.absorb : T.absorbLow); sequence(l, {hold: l.length === 4 ? 3 : 0, done: l.length === 4 ? '{Payday} now covers you for 6s.' : ''}); }
       else if (opts.drill === 'calls') calls(); else rotation();
       score(); stage.focus({preventScroll: true}); const r = stage.getBoundingClientRect(); if (r.top < 62 || r.top > innerHeight * .6) stage.scrollIntoView({block: 'start'});
