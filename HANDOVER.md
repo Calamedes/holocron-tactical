@@ -18,7 +18,7 @@ My keybind layout (data/keybinds.js, kbRows() in app.js). Follow these rules exa
 - Shift/Ctrl + a key = more of that key's category.
 - Mouse 3×3 side grid (Up/Mid/Low × Left/Mid/Right): Mid-Left stealth, Mid-Mid interrupt, Low-Left auto-run, Shift+Low-Left speed boost, Ctrl+Low-Left mount.
 - Sentinel/Marauder: Force Leap on Mid-Left.
-- Shield Specialist/Shield Tech: Sonic Round on Shift+R, Artillery Blitz on Shift+T, Adrenaline Rush on Shift+G, Storm on Mid-Left, Harpoon on Shift+V. Pins like these go in the spec's `set` in BINDS.
+- Shield Specialist/Shield Tech: Sonic Round on Shift+R, Artillery Blitz on Shift+T, Adrenaline Rush on Shift+G, Impact Charge (the tank's charge; Storm is the DPS specs') on Mid-Left, Harpoon on Shift+V. Pins like these go in the spec's `set` in BINDS.
 - No ability bound twice. Rotation sections show key badges next to each ability.
 
 Known gaps and next ideas
