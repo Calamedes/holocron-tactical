@@ -13,7 +13,7 @@ try { faction = localStorage.getItem('ht-faction') || 'all'; } catch (e) {}
 const rxCache = {};
 const tr = (st, fac) => {
   if (fac !== 'rep') return n => n;
-  const keys = Object.keys(st.map).filter(k => k.trim() && k !== st.map[k]).sort((a, b) => b.length - a.length);
+  const keys = Object.keys(st.map).filter(k => k.trim()).sort((a, b) => b.length - a.length);
   const rx = rxCache[st.id] ||= new RegExp('(?<![A-Za-z\'])(' + keys.map(k => k.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z])', 'g');
   return n => String(n).replace(rx, m => st.map[m] ?? st.map[m + ' '] ?? m)
     /* the new name may need the other article: "a Tactical Advantage" but "an Upper Hand" */
@@ -160,7 +160,7 @@ function spec(id, fac) {
      <details><summary>Opener as a text list</summary><ol>${d.opener.map(o => `<li>${esc(t(o[0]))}${kbText(t, o[0])}${o[2]==='pre'?' (pre-pull)':o[2]==='off'?' (off GCD)':''}</li>`).join('')}</ol></details>`],
     d.rot && ['rot', 'Full rotation', rotSection(d, t, f)],
     d.rot && d.execute && ['ex', 'Execute', `<h2>Execute phase (under ${d.exPct || 30}%)</h2>${list(d.execute)}`],
-    ['pr', d.rot ? 'Quick priority' : 'Priority', `<h2>${d.rot ? 'Quick priority' : 'Priority loop'}</h2><p>After the opener, press the highest ability on this list that is ready.</p>
+    ['pr', d.rot ? 'Quick priority' : 'Priority', `<h2>${d.rot ? 'Quick priority' : 'Priority loop'}</h2><p>${d.prIntro ? f(d.prIntro) : 'After the opener, press the highest ability on this list that is ready.'}</p>
      <div class="prio"><ol class="ladder">${d.priority.map((p, i) => `<li style="--i:${i}"><div><b>${f(t(p[0]))}${p[0].split(' / ').map(n => kbText(t, n.replace(/ \(.*\)$/, ''))).join('')}</b><span>${f(p[1])}</span></div></li>`).join('')}</ol>
      <div class="loopbox">${loopSvg(d.priority.slice(0, 6).map(p => plain(t(p[0]))), c1, c2)}</div></div>`],
     ['aoe', d.movement ? 'AoE and movement' : 'AoE', `<h2>AoE and multi-target</h2>${list(d.aoe)}${d.movement ? `<h3>Movement</h3>${list(d.movement)}` : ''}`],
