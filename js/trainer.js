@@ -16,7 +16,7 @@ window.TRAINER = (() => {
      <p class="lede">Practise on your own keys. Press them on your keyboard and mouse, or tap the pad.</p>
      <div class="trset">${seg('drill', 'Drill', Object.entries(DRILLS).map(([k, v]) => [k, v[0]]))}
       ${seg('help', 'Help', [['show','Show ability and key'],['name','Ability only'],['none','From memory']])}
-      <div id="trstart">${seg('start', 'Opener starts', [['far','At range'],['near','Already close']])}</div>
+      <div id="trstart">${seg('start', 'Opener starts', [['far','At range'],['near','Close, cooldown reset'],['noreset','Close, no reset']])}</div>
       <label class="trlv">Your level <input type="number" id="trlv" min="15" max="${MAX}" value="${opts.level}" inputmode="numeric"></label></div>
      <section class="trstage" id="trstage" tabindex="-1" aria-label="Practice area"><div class="trhint" id="trhint"></div>
       <div id="trstate"></div><div class="trprompt" id="trprompt"></div>
@@ -152,9 +152,11 @@ window.TRAINER = (() => {
     }
 
     /* the whole chain, kept above the drill; the rotation shows its priority order. From memory hides it while you play. */
+    /* the reset proc is learned at 43, so before that a close opener never has it */
+    const startKey = () => opts.start === 'near' && opts.level < 43 ? 'noreset' : opts.start;
     const rotList = () => T.prio.map(([n, note, proc]) => ({n: own(n), note, proc})).filter(x => x.n && (!x.proc || opts.level >= 43));
     function chain(at = -1) {
-      const list = opts.drill === 'opener' ? steps(T.opener[opts.start]) : opts.drill === 'absorb' ? steps(opts.level >= 83 ? T.absorb : T.absorbLow) : opts.drill === 'rot' ? rotList() : [];
+      const list = opts.drill === 'opener' ? steps(T.opener[startKey()]) : opts.drill === 'absorb' ? steps(opts.level >= 83 ? T.absorb : T.absorbLow) : opts.drill === 'rot' ? rotList() : [];
       const hide = run && opts.help === 'none', keys = !run || opts.help === 'show', rot = opts.drill === 'rot';
       $('#trhint').innerHTML = hide || !list.length ? '' : `<span class="trlead">${rot ? 'Priority, highest first' : 'Full chain'}</span><ol>${list.map((x, i) => `<li class="${i === at ? 'now' : !rot && i < at ? 'done' : ''}"${i === at ? ' aria-current="step"' : ''}>${esc(name(x.n))}${x.note ? ` (${x.note})` : ''}${keys ? ' ' + kbd(slotOf(x.n)) : ''}</li>`).join('')}</ol>`;
     }
@@ -163,11 +165,11 @@ window.TRAINER = (() => {
       stop(); const dr = DRILLS[opts.drill]; $('#trstart').hidden = opts.drill !== 'opener'; $('#trgo').textContent = 'Start'; $('#trstate').innerHTML = ''; $('#trscore').textContent = '';
       $('#trprompt').innerHTML = `<b>${dr[0]}</b><span>${dr[1]}</span>`;
       chain();
-      msg(opts.drill === 'absorb' && opts.level < 83 ? txt('Below level 83, {Energy Yield} does not reset {Payday}, so the last step waits for its own cooldown.') : ''); pad();
+      msg(opts.drill === 'opener' && opts.start !== 'far' ? txt(opts.level < 43 ? 'The {Flamethrower} reset is a level 43 passive, so below that it stays on its 18s cooldown.' : opts.start === 'near' ? 'For when {Flamethrower} lights up again after your first few attacks.' : 'For when {Flamethrower} is still on cooldown after {Rail Shot}.') : opts.drill === 'absorb' && opts.level < 83 ? txt('Below level 83, {Energy Yield} does not reset {Payday}, so the last step waits for its own cooldown.') : ''); pad();
     }
     function start() {
       stop(); chain(); $('#trgo').textContent = 'Stop'; msg('');
-      if (opts.drill === 'opener') sequence(steps(T.opener[opts.start]), {done: 'Now go to the priority list.'});
+      if (opts.drill === 'opener') sequence(steps(T.opener[startKey()]), {done: startKey() === 'noreset' && own('Explosive Fuel') ? 'Go to the priority list. Save {Explosive Fuel} for the moment {Flamethrower} is back.' : 'Now go to the priority list.'});
       else if (opts.drill === 'absorb') { const l = steps(opts.level >= 83 ? T.absorb : T.absorbLow); sequence(l, {hold: l.length === 4 ? 3 : 0, done: l.length === 4 ? '{Payday} now covers you for 6s.' : ''}); }
       else if (opts.drill === 'calls') calls(); else rotation();
       score(); stage.focus({preventScroll: true}); const r = stage.getBoundingClientRect(); if (r.top < 62 || r.top > innerHeight * .6) stage.scrollIntoView({block: 'start'});
