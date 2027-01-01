@@ -206,7 +206,7 @@ function kbRows(d, fac) {
   const st = styleOf(d.style), t0 = tr(st, fac), k = KIT[d.style], b = BINDS[d.id];
   const t = n => n == null ? null : (fac === 'rep' ? (KB_REP[n] ?? t0(n)) : n);
   const R = {};
-  const put = (key, cat, ab) => { R[key] = {cat, ab: ab ? t(ab) : null}; };
+  const put = (key, cat, ab) => { R[key] = {cat, ab: ab ? t(ab) : null, en: ab}; };
   if (b.only) { Object.entries(b.set).forEach(([key, [cat, ab]]) => put(key, cat, ab)); return R; }
   const used = new Set([b.f, ...b.g, ...b.t]), def = b.def || k.def;
   KB_LAYOUT.rot.forEach((key, i) => { const ab = b.rot[i]; put(key, 'rot', ab && !used.has(ab) ? ab : null); });
@@ -225,7 +225,7 @@ function kbRows(d, fac) {
     const key = !bound.has(t(ab)) && KB_LAYOUT.order.find(x => !R[x]?.ab); if (!key) return;
     put(key, catOf(ab), ab); bound.add(t(ab));
   });
-  R['Low-Left'].ab = 'Auto-run'; R['Ctrl+Low-Left'].ab = 'Mount';
+  R['Low-Left'].en = R['Ctrl+Low-Left'].en = null; R['Low-Left'].ab = 'Auto-run'; R['Ctrl+Low-Left'].ab = 'Mount';
   return R;
 }
 function keyboard(d, fac) {
@@ -325,7 +325,7 @@ function glossary() {
    <input class="search" id="q" type="search" placeholder="Search terms" aria-label="Search"><dl class="glossary" id="list">${GUIDES.glossary.map(([k, v]) => `<div data-s="${esc((k + ' ' + v).toLowerCase())}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
 }
 function more() {
-  const c = [['#changes','8.0 changes','Everything new in Masters of the Force.'],['#gearing','Gearing guide','Currencies, item ratings and the path to 380.'],['#keybinds','Keybind maps','Every spec mapped to your keyboard and mouse layout.'],['#trainer','Shield Specialist trainer','Practise the opener, rotation and defensives on your own keys.'],['#ventures','Ventures guide','Classic and Expert Ventures: rules, rewards, consumables and vendors.'],['#venture-stages','Classic Venture checklist','Every Stage 1-5 objective by planet, with Dynamic Encounters. Tick as you go.'],['#challenge-tokens','Challenge Token farming','Where Venture tokens come from and how to get more.'],['#lookup','Utility and tactical lookup','All level-83 abilities and tacticals, searchable.'],['#quiz','Class picker','Find a spec that fits how you like to play.'],['#glossary','Glossary','MMO and SWTOR terms explained.'],['#new-tank','New Tank Guide','Threat, positioning and cooldowns.'],['#new-healer','New Healer Guide','Triage, resources and screen setup.'],['#sources','Sources and accuracy','Where the information comes from.']];
+  const c = [['#changes','8.0 changes','Everything new in Masters of the Force.'],['#gearing','Gearing guide','Currencies, item ratings and the path to 380.'],['#keybinds','Keybind maps','Every spec mapped to your keyboard and mouse layout.'],['#trainer','Keybind trainer','Practise any spec\'s opener, rotation and defensives on your own keys.'],['#ventures','Ventures guide','Classic and Expert Ventures: rules, rewards, consumables and vendors.'],['#venture-stages','Classic Venture checklist','Every Stage 1-5 objective by planet, with Dynamic Encounters. Tick as you go.'],['#challenge-tokens','Challenge Token farming','Where Venture tokens come from and how to get more.'],['#lookup','Utility and tactical lookup','All level-83 abilities and tacticals, searchable.'],['#quiz','Class picker','Find a spec that fits how you like to play.'],['#glossary','Glossary','MMO and SWTOR terms explained.'],['#new-tank','New Tank Guide','Threat, positioning and cooldowns.'],['#new-healer','New Healer Guide','Triage, resources and screen setup.'],['#sources','Sources and accuracy','Where the information comes from.']];
   return `<div class="wrap" style="padding:30px 20px 40px"><h1>More guides</h1><div class="grid">${c.map(x => `<a class="card" href="${x[0]}"><h3>${x[1]}</h3><p class="mute">${x[2]}</p></a>`).join('')}</div></div>`;
 }
 function guidePage(g) {
@@ -383,7 +383,8 @@ function ventureStages() {
 function trainerCtx(id, fac) {
   const d = discOf(id), t = tr(styleOf(d.style), fac), [c1, c2] = d.pal[fac];
   document.documentElement.style.setProperty('--c1', c1); document.documentElement.style.setProperty('--c2', c2);
-  return {d, fac, esc, title: specName(d, fac), href: specHref(d, fac), name: n => fac === 'rep' ? (KB_REP[n] ?? t(n)) : n, fill: x => fill(x, t), binds: kbRows(d, fac)};
+  return {d, fac, esc, title: specName(d, fac), href: specHref(d, fac), name: n => fac === 'rep' ? (KB_REP[n] ?? t(n)) : n, fill: x => fill(x, t), binds: kbRows(d, fac),
+    list: [['tank', 'Tanks'], ['heal', 'Healers'], ['dps', 'Damage']].map(([r, l]) => [l, DISC.filter(x => x.role === r && TRAIN[x.id]).flatMap(x => ['imp', 'rep'].map(y => [`${x.id}-${y}`, specName(x, y)]))])};
 }
 function route() {
   const h = (curHash || '#home').slice(1);

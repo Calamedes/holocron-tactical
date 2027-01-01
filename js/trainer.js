@@ -7,17 +7,21 @@ window.TRAINER = (() => {
   const DRILLS = {opener:['Opener','Press the opener in order.'], rot:['Rotation','A practice boss. Press the best ability for what you see, 30 times.'], absorb:['Emergency absorb','A big hit is coming and your main absorb is on cooldown.'], calls:['Defense calls','Read what is about to happen and press the right answer.']};
   const opts = {drill:'opener', help:'show', start:'far', level:MAX};
   let run = null;
+  /* A spec with its own prio list (Shield Tech) has the simulated boss, the absorb drill and the level setting. Every other spec plays the opener and rotation blocks from its spec page. */
+  const drills = (T, d) => T.prio ? DRILLS : {opener: DRILLS.opener, rot: ['Rotation', 'Read the situation, then play that block in order.'], calls: d.role === 'heal' ? ['Healing and defense calls', DRILLS.calls[1]] : DRILLS.calls};
 
   function html(ctx) {
     Object.assign(opts, load('opts', {}));
-    const {d, fac, esc, name, title, href} = ctx, seg = (key, label, list) => `<fieldset class="trseg"><legend>${label}</legend>${list.map(([v, l]) => `<button type="button" data-tro="${key}" data-v="${v}" aria-pressed="${String(opts[key]) === v}">${l}</button>`).join('')}</fieldset>`;
+    const {d, fac, esc, name, title, href, list} = ctx, T = TRAIN[d.id], dr = drills(T, d), onT = Object.keys(ctx.binds).includes('Ctrl+T') && ctx.binds['Ctrl+T'].ab; if (!dr[opts.drill]) opts.drill = 'opener';
+    const seg = (key, label, list) => `<fieldset class="trseg"><legend>${label}</legend>${list.map(([v, l]) => `<button type="button" data-tro="${key}" data-v="${v}" aria-pressed="${String(opts[key]) === v}">${l}</button>`).join('')}</fieldset>`;
     return `<div class="wrap trainer"><div class="crumbs"><a href="${href}">${esc(title)}</a> / Trainer</div>
      <h1>${esc(title)} trainer</h1>
      <p class="lede">Practise on your own keys. Press them on your keyboard and mouse, or tap the pad.</p>
-     <div class="trset">${seg('drill', 'Drill', Object.entries(DRILLS).map(([k, v]) => [k, v[0]]))}
+     <label class="trspec">Spec <select id="trspec">${list.map(([role, specs]) => `<optgroup label="${role}">${specs.map(([v, l]) => `<option value="${v}"${v === `${d.id}-${fac}` ? ' selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+     <div class="trset">${seg('drill', 'Drill', Object.entries(dr).map(([k, v]) => [k, v[0]]))}
       ${seg('help', 'Help', [['show','Show ability and key'],['name','Ability only'],['none','From memory']])}
-      <div id="trstart">${seg('start', 'Opener starts', [['far','At range'],['near','Close, cooldown reset'],['noreset','Close, no reset']])}</div>
-      <label class="trlv">Your level <input type="number" id="trlv" min="15" max="${MAX}" value="${opts.level}" inputmode="numeric"></label></div>
+      ${T.prio ? `<div id="trstart">${seg('start', 'Opener starts', [['far','At range'],['near','Close, cooldown reset'],['noreset','Close, no reset']])}</div>
+      <label class="trlv">Your level <input type="number" id="trlv" min="15" max="${MAX}" value="${opts.level}" inputmode="numeric"></label>` : ''}</div>
      <section class="trstage" id="trstage" tabindex="-1" aria-label="Practice area"><div class="trhint" id="trhint"></div>
       <div id="trstate"></div><div class="trprompt" id="trprompt"></div>
       <p class="trmsg" id="trmsg" role="status"></p>
@@ -25,22 +29,29 @@ window.TRAINER = (() => {
      <div class="trpads" id="trpad"></div>
      <details id="trteach"><summary>Set up mouse side buttons</summary><p>These are already set: Mid-Left (F4), Mid-Mid (F5), and Low-Left, Low-Mid and Low-Right (7, 8 and 9). F5 won't reload the page while a drill is running. To set another button, pick a position, then press that button on your mouse. If nothing happens, the browser can't see that button, so tap the pad instead.</p>
       <div class="mgrid" id="trslots"></div><p class="small" id="trteachmsg" role="status"></p><button type="button" class="btn ghost" id="trforget">Reset mouse setup</button></details>
-     <details><summary>What the practice boss simplifies</summary><p>Cooldowns and procs follow the 8.0 tooltips where we have them. Energy costs, energy regeneration, how often you shield, and the ${esc(name('Shatter Slug'))} cooldown are estimates, and alacrity is left out. It trains what to press next; it does not predict damage or survival.</p></details></div>`;
+     ${onT ? `<p class="small mute">Browsers keep Ctrl+T for opening a new tab, so tap the pad for ${esc(onT)} here. In the game the key works.</p>` : ''}
+     <details><summary>What the ${T.prio ? 'practice boss' : 'trainer'} simplifies</summary><p>${T.prio ? '' : `The opener and rotation blocks are the ones on the <a href="${href}">${esc(title)} page</a>, and its rotation status note says where they come from. The keys are that page's keybind map. Cooldowns, resources and procs are not simulated: each block tells you when it applies, and in a real fight you pick the block. It trains your hands and the order, and does not predict damage or survival.` }${!T.prio ? '' : `Cooldowns and procs follow the 8.0 tooltips where we have them. Energy costs, energy regeneration, how often you shield, and the ${esc(name('Shatter Slug'))} cooldown are estimates, and alacrity is left out. It trains what to press next; it does not predict damage or survival.`}</p></details></div>`;
   }
 
   function init(ctx) {
     stop();
-    const T = TRAIN[ctx.d.id], $ = s => document.querySelector(s), {esc, name, fill, binds} = ctx;
+    const d = ctx.d, T = TRAIN[d.id], sim = !!T.prio, DR = drills(T, d), $ = s => document.querySelector(s), {esc, name, fill, binds} = ctx;
     const stage = $('#trstage');
-    const lvOf = n => T.lv[n] ?? 1, has = n => lvOf(n) <= opts.level;
+    const level = () => sim ? opts.level : MAX, lvOf = n => T.lv?.[n] ?? 1, has = n => lvOf(n) <= level();
     /* the ability actually on this key at your level, or null */
-    const own = n => has(n) ? n : T.before[n] && has(T.before[n]) ? T.before[n] : null;
-    const slotOf = n => { const base = Object.keys(T.before).find(k => T.before[k] === n) || n; return Object.keys(binds).find(k => binds[k].ab === name(base)) || null; };
+    const own = n => !sim ? n : has(n) ? n : T.before[n] && has(T.before[n]) ? T.before[n] : null;
+    const slotOf = n => { if (!sim) return Object.keys(binds).find(k => binds[k].en === n) || null; const base = Object.keys(T.before).find(k => T.before[k] === n) || n; return Object.keys(binds).find(k => binds[k].ab === name(base)) || null; };
     /* text that names an ability you do not have yet names the one you do */
     const txt = s => fill(s.replace(/\{([^}]+)\}/g, (m, n) => own(n) ? '{' + own(n) + '}' : m));
-    const keyAbility = key => { const r = binds[key]; if (!r || !r.ab) return null; for (const n of Object.keys(T.lv)) if (name(n) === r.ab) return own(n); return undefined; };
+    const keyAbility = key => { const r = binds[key]; if (!r || !r.ab) return null; if (!sim) return r.en || undefined; for (const n of Object.keys(T.lv)) if (name(n) === r.ab) return own(n); return undefined; };
     const label = key => { const a = keyAbility(key); return a ? name(a) : a === null ? '' : binds[key]?.ab || ''; };
     const steps = list => list.map(([n, why, kind]) => ({n: own(n), why, kind})).filter(s => s.n);
+    /* spec-page lists: one key covers raid buff and adrenal on some maps, and a step with no key (a stance, say) is left out */
+    const canon = n => slotOf(n) || n !== 'Adrenal' ? n : 'Raidbuff / adrenal';
+    const note = n => { const all = [...d.priority, ...d.cds], hit = all.find(x => x[0] === n) || all.find(x => x[0].split(/ \/ |, | → /).includes(n)) || all.find(x => x[0].includes(n)); return T.why?.[n] ?? hit?.[1] ?? TRAIN_WHY[n] ?? ''; };
+    const page = seq => seq.map(([n, , kind]) => ({n: canon(n), why: note(n) || (kind === 'pre' ? 'Before the pull.' : ''), kind})).filter(s => slotOf(s.n));
+    const blocks = sim ? [] : (T.blocks || d.rot.blocks).map(b => ({...b, list: page(b.seq)}));
+    const opener = () => sim ? steps(T.opener[startKey()]) : page(d.opener);
     const msg = (t, c = '') => { const m = $('#trmsg'); m.className = 'trmsg ' + c; m.innerHTML = t; };
     /* The prompt has already moved on when this shows, so it always says which press it is about. With full help the reason sits under the current prompt instead. */
     const right = (n, why) => msg(`<b>Last press, ${esc(name(n))}:</b> ${opts.help === 'show' ? 'right.' : txt(why)}`, 'ok last');
@@ -63,7 +74,7 @@ window.TRAINER = (() => {
     function hit() { run.hit++; score(); }
     function miss(t) { run.miss++; msg(t, 'bad'); score(); }
     function finish(extra = '') {
-      const r = run, key = [ctx.d.id, opts.drill, opts.drill === 'opener' ? opts.start : '', opts.help, opts.level].join('|'), best = load('best', {}), old = best[key]?.m;
+      const r = run, key = [ctx.d.id, opts.drill, sim && opts.drill === 'opener' ? opts.start : '', opts.help, level()].join('|'), best = load('best', {}), old = best[key]?.m;
       run = null; if (old == null || r.miss < old) { best[key] = {m: r.miss}; save('best', best); }
       $('#trgo').textContent = 'Go again'; $('#trstate').innerHTML = ''; chain();
       $('#trprompt').innerHTML = `<b>${r.miss ? `${r.miss} missed` : 'Clean run'}</b><span>${r.hit} right. ${old == null ? 'First result saved.' : r.miss < old ? 'New best for these settings.' : `Best: ${old} missed.`}</span>`;
@@ -89,9 +100,25 @@ window.TRAINER = (() => {
       show();
     }
 
+    /* ---------- rotation blocks from the spec page: T.order is the order they come round in, without it they come at random ---------- */
+    function blockDrill() {
+      const q = []; let n = 0, last = -1;
+      while (n < 24) { const k = T.order ? T.order[q.length % T.order.length] : (x => x === last ? (x + 1) % blocks.length : x)(Math.floor(Math.random() * blocks.length)); last = k; q.push(blocks[k]); n += blocks[k].list.length; }
+      let b = 0, i = 0;
+      const show = () => { const B = q[b], s = B.list[i]; $('#trstate').innerHTML = `<div class="trsit"><b>${esc(name(B.name))}</b><span>${txt(B.when)}</span>${opts.help === 'show' && B.note ? `<span class="small">${txt(B.note)}</span>` : ''}</div>`; $('#trprompt').innerHTML = ask(s.n, `Step ${i + 1} of ${B.list.length}, block ${b + 1} of ${q.length}`) + reason(s.why); chain(i, B); pad(); };
+      run = {hit: 0, miss: 0, want: () => q[b].list[i].n, press(p) {
+        const s = q[b].list[i];
+        if (p !== s.n) return miss(opts.help === 'none' ? `Not ${esc(name(p))}. Try again.` : `That was ${esc(name(p))}. You want ${esc(name(s.n))} on ${kbd(slotOf(s.n))}.`);
+        hit(); right(p, s.why);
+        if (++i >= q[b].list.length) { i = 0; if (++b >= q.length) return finish(); }
+        show();
+      }};
+      show();
+    }
+
     /* ---------- defense calls ---------- */
     function calls() {
-      const all = T.calls.filter(c => own(c[1]) && opts.level >= (c[3] || 0)), list = all.map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 10);
+      const all = T.calls.filter(c => own(c[1]) && level() >= (c[3] || 0)), list = all.map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 10);
       let i = 0; const cur = () => own(list[i][1]);
       const show = () => { $('#trprompt').innerHTML = `<b class="trcall">${txt(list[i][0])}</b><span>${i + 1} of ${list.length}${opts.help === 'none' ? '' : ` · ${esc(name(cur()))}`}${opts.help === 'show' ? ` · ${kbd(slotOf(cur()))}` : ''}</span>${reason(list[i][2])}`; pad(); };
       run = {hit: 0, miss: 0, want: cur, press(n) {
@@ -103,10 +130,10 @@ window.TRAINER = (() => {
 
     /* ---------- rotation: a small simulation of the priority list ---------- */
     function rotation() {
-      const PD = own('Payday'), FT = own('Heavy Flamethrower'), PHO = own('Personal Heavy Ordnance'), big = opts.level >= 83, total = 30;
+      const PD = own('Payday'), FT = own('Heavy Flamethrower'), PHO = own('Personal Heavy Ordnance'), big = level() >= 83, total = 30;
       const s = {cd: {}, cells: 100, scr: 0, absorb: 0, proc: false, engine: 0, free: 0, reset: 0, adds: 0, miss: PHO ? (big ? 6 : 4) : 0, n: 0, shot: false};
       const cd = n => s.cd[n] || 0, ready = (n, cost = 0) => own(n) === n && cd(n) <= 0 && s.cells >= cost;
-      const screen = () => { if (opts.level < 35) return; s.scr = Math.min(big ? 6 : 3, s.scr + 1); if (PD) s.cd[PD] = cd(PD) - 1; };
+      const screen = () => { if (level() < 35) return; s.scr = Math.min(big ? 6 : 3, s.scr + 1); if (PD) s.cd[PD] = cd(PD) - 1; };
       const best = () => {
         if (PD && s.scr >= 3 && cd(PD) <= 0 && s.absorb <= 0) return [PD, `3 charges, off cooldown, and the last buff has ended.`];
         if (FT && !s.proc && ready(FT, 28)) return [FT, 'Ready without its proc, so use it now. That starts the cooldown the proc can reset.'];
@@ -122,17 +149,17 @@ window.TRAINER = (() => {
         for (const k in s.cd) s.cd[k] = Math.max(0, s.cd[k] - sec);
         s.absorb = Math.max(0, s.absorb - sec); s.engine = Math.max(0, s.engine - sec); s.reset = Math.max(0, s.reset - sec); s.shot = false;
         s.cells = Math.min(100, s.cells + sec * (s.cells > 60 ? 5 : s.cells > 20 ? 3 : 2)); if (s.adds > 0) s.adds--; else if (own('Flame Sweep') && Math.random() < .06) s.adds = 5;
-        if (Math.random() < .5) { screen(); if (opts.level >= 51 && s.reset <= 0 && Math.random() < .5 && cd('Rocket Punch') > 0) { s.cd['Rocket Punch'] = 0; s.reset = 7.5; } }
+        if (Math.random() < .5) { screen(); if (level() >= 51 && s.reset <= 0 && Math.random() < .5 && cd('Rocket Punch') > 0) { s.cd['Rocket Punch'] = 0; s.reset = 7.5; } }
       };
       const use = n => {
         let sec = GCD;
         if (n === PD) { s.scr = Math.max(0, s.scr - 3); s.cd[n] = 15; s.absorb = 6; return; }
         if (n === FT) { s.cd[n] = 18; if (!s.proc) s.cells -= 28; s.proc = false; if (n === 'Heavy Flamethrower') sec = 3; }
-        else if (n === 'Rocket Punch') { s.cd[n] = 9; s.cells -= 15; if (opts.level >= 23) screen(); }
-        else if (n === 'Rail Shot') { s.cd[n] = 15; s.cells -= 15; if (opts.level >= 23) screen(); }
+        else if (n === 'Rocket Punch') { s.cd[n] = 9; s.cells -= 15; if (level() >= 23) screen(); }
+        else if (n === 'Rail Shot') { s.cd[n] = 15; s.cells -= 15; if (level() >= 23) screen(); }
         else if (n === 'Shatter Slug') { s.cd[n] = 9; s.cells -= 15; }
         else if (n === 'Flame Burst' || n === 'Flame Sweep') { if (s.free) s.free--; else s.cells -= 18; }
-        if (n !== FT && opts.level >= 43 && s.engine <= 0 && Math.random() < .75) { s.proc = true; s.cd[FT] = 0; s.engine = 15; }
+        if (n !== FT && level() >= 43 && s.engine <= 0 && Math.random() < .75) { s.proc = true; s.cd[FT] = 0; s.engine = 15; }
         s.n++; pass(sec);
       };
       const show = () => {
@@ -157,24 +184,28 @@ window.TRAINER = (() => {
 
     /* the whole chain, kept above the drill; the rotation shows its priority order. From memory hides it while you play. */
     /* the reset proc is learned at 43, so before that a close opener never has it */
-    const startKey = () => opts.start === 'near' && opts.level < 43 ? 'noreset' : opts.start;
-    const rotList = () => T.prio.map(([n, note, proc]) => ({n: own(n), note, proc})).filter(x => x.n && (!x.proc || opts.level >= 43));
-    function chain(at = -1) {
-      const list = opts.drill === 'opener' ? steps(T.opener[startKey()]) : opts.drill === 'absorb' ? steps(opts.level >= 83 ? T.absorb : T.absorbLow) : opts.drill === 'rot' ? rotList() : [];
-      const hide = run && opts.help === 'none', keys = !run || opts.help === 'show', rot = opts.drill === 'rot';
-      $('#trhint').innerHTML = hide || !list.length ? '' : `<span class="trlead">${rot ? 'Priority, highest first' : 'Full chain'}</span><ol>${list.map((x, i) => `<li class="${i === at ? 'now' : !rot && i < at ? 'done' : ''}"${i === at ? ' aria-current="step"' : ''}>${esc(name(x.n))}${x.note ? ` (${x.note})` : ''}${keys ? ' ' + kbd(slotOf(x.n)) : ''}</li>`).join('')}</ol>`;
+    const startKey = () => opts.start === 'near' && level() < 43 ? 'noreset' : opts.start;
+    const rotList = () => T.prio.map(([n, note, proc]) => ({n: own(n), note, proc})).filter(x => x.n && (!x.proc || level() >= 43));
+    function chain(at = -1, block) {
+      if (!sim && opts.drill === 'rot' && !block) { /* not running: show every block */
+        $('#trhint').innerHTML = blocks.map(b => `<span class="trlead">${esc(name(b.name))}</span><ol>${b.list.map(x => `<li>${esc(name(x.n))} ${kbd(slotOf(x.n))}</li>`).join('')}</ol>`).join(''); return; }
+      const list = block ? block.list : opts.drill === 'opener' ? opener() : opts.drill === 'absorb' ? steps(level() >= 83 ? T.absorb : T.absorbLow) : opts.drill === 'rot' ? rotList() : [];
+      const hide = run && opts.help === 'none', keys = !run || opts.help === 'show', rot = sim && opts.drill === 'rot';
+      $('#trhint').innerHTML = hide || !list.length ? '' : `<span class="trlead">${rot ? 'Priority, highest first' : block ? 'This block' : 'Full chain'}</span><ol>${list.map((x, i) => `<li class="${i === at ? 'now' : !rot && i < at ? 'done' : ''}"${i === at ? ' aria-current="step"' : ''}>${esc(name(x.n))}${x.note ? ` (${x.note})` : ''}${keys ? ' ' + kbd(slotOf(x.n)) : ''}</li>`).join('')}</ol>`;
     }
 
     function idle() {
-      stop(); const dr = DRILLS[opts.drill]; $('#trstart').hidden = opts.drill !== 'opener'; $('#trgo').textContent = 'Start'; $('#trstate').innerHTML = ''; $('#trscore').textContent = '';
+      stop(); const dr = DR[opts.drill]; if (sim) $('#trstart').hidden = opts.drill !== 'opener'; $('#trgo').textContent = 'Start'; $('#trstate').innerHTML = ''; $('#trscore').textContent = '';
       $('#trprompt').innerHTML = `<b>${dr[0]}</b><span>${dr[1]}</span>`;
       chain();
-      msg(opts.drill === 'opener' && opts.start !== 'far' ? txt(opts.level < 43 ? 'The {Heavy Flamethrower} reset is a level 43 passive, so below that it stays on its 18s cooldown.' : opts.start === 'near' ? 'For when {Heavy Flamethrower} lights up again after your first few attacks.' : 'For when {Heavy Flamethrower} is still on cooldown after {Rail Shot}.') : opts.drill === 'absorb' && opts.level < 83 ? txt('Below level 83, {Energy Yield} does not reset {Payday}, so the last step waits for its own cooldown.') : ''); pad();
+      msg(!sim ? '' : opts.drill === 'opener' && opts.start !== 'far' ? txt(level() < 43 ? 'The {Heavy Flamethrower} reset is a level 43 passive, so below that it stays on its 18s cooldown.' : opts.start === 'near' ? 'For when {Heavy Flamethrower} lights up again after your first few attacks.' : 'For when {Heavy Flamethrower} is still on cooldown after {Rail Shot}.') : opts.drill === 'absorb' && level() < 83 ? txt('Below level 83, {Energy Yield} does not reset {Payday}, so the last step waits for its own cooldown.') : ''); pad();
     }
     function start() {
       stop(); chain(); $('#trgo').textContent = 'Stop'; msg('');
-      if (opts.drill === 'opener') sequence(steps(T.opener[startKey()]), {done: startKey() === 'noreset' && own('Explosive Fuel') ? 'Go to the priority list. Save {Explosive Fuel} for the moment {Heavy Flamethrower} is back.' : 'Now go to the priority list.'});
-      else if (opts.drill === 'absorb') { const l = steps(opts.level >= 83 ? T.absorb : T.absorbLow); sequence(l, {hold: l.length === 4 ? 3 : 0, done: l.length === 4 ? '{Payday} now covers you for 6s.' : ''}); }
+      if (!sim && opts.drill === 'opener') sequence(opener(), {done: 'Now go to the rotation.'});
+      else if (!sim && opts.drill === 'rot') blockDrill();
+      else if (opts.drill === 'opener') sequence(steps(T.opener[startKey()]), {done: startKey() === 'noreset' && own('Explosive Fuel') ? 'Go to the priority list. Save {Explosive Fuel} for the moment {Heavy Flamethrower} is back.' : 'Now go to the priority list.'});
+      else if (opts.drill === 'absorb') { const l = steps(level() >= 83 ? T.absorb : T.absorbLow); sequence(l, {hold: l.length === 4 ? 3 : 0, done: l.length === 4 ? '{Payday} now covers you for 6s.' : ''}); }
       else if (opts.drill === 'calls') calls(); else rotation();
       score(); stage.focus({preventScroll: true}); const r = stage.getBoundingClientRect(); if (r.top < 62 || r.top > innerHeight * .6) stage.scrollIntoView({block: 'start'});
     }
@@ -203,7 +234,8 @@ window.TRAINER = (() => {
     addEventListener('keydown', onKey, true); EV.forEach(x => addEventListener(x, onMouse, true));
 
     document.querySelectorAll('[data-tro]').forEach(b => b.addEventListener('click', () => { opts[b.dataset.tro] = b.dataset.v; save('opts', opts); document.querySelectorAll(`[data-tro="${b.dataset.tro}"]`).forEach(x => x.setAttribute('aria-pressed', x === b)); idle(); }));
-    $('#trlv').addEventListener('change', e => { const v = Math.max(15, Math.min(MAX, Math.round(+e.target.value) || MAX)); e.target.value = v; opts.level = v; save('opts', opts); idle(); });
+    $('#trspec').addEventListener('change', e => { location.hash = 'trainer-' + e.target.value; });
+    $('#trlv')?.addEventListener('change', e => { const v = Math.max(15, Math.min(MAX, Math.round(+e.target.value) || MAX)); e.target.value = v; opts.level = v; save('opts', opts); idle(); });
     $('#trgo').addEventListener('click', () => run ? idle() : start());
     $('#trpad').addEventListener('click', e => { const b = e.target.closest('[data-trk]'); if (b) pressKey(b.dataset.trk); });
     $('#trslots').addEventListener('click', e => { const b = e.target.closest('[data-trs]'); if (!b) return; if (run) idle(); teaching = b.dataset.trs; $('#trteachmsg').textContent = ''; slots(teaching); });
