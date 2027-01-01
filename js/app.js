@@ -170,7 +170,7 @@ function spec(id, fac) {
      <div class="box"><h3>Loadout</h3><dl class="kit"><dt>Tactical</dt><dd>${f(d.gear.tactical)}</dd><dt>Legendary implants</dt><dd>${f(d.gear.implants)}</dd><dt>Relics</dt><dd>${d.gear.relics==='std'?STATS.relics:esc(d.gear.relics)}</dd>${d.role==='dps'?`<dt>Crystals and stim</dt><dd>${STATS.crystals}; Yellow Kyrprax Proficient Stim</dd>`:''}${d.gear.extra ? `<dt>Crystals and stim</dt><dd>${esc(d.gear.extra)}</dd>` : ''}<dt>Armor</dt><dd>Kalikoran vendor set, upgraded to 380. See the <a href="#gearing">gearing guide</a>.</dd></dl>
       <p class="small mute">Set bonuses: none of the 8.0 sources we checked lists set-bonus changes, so keep your 7.x set until a confirmed 8.0 recommendation appears.</p></div>
      <h3>Stat targets</h3>${statTable(d, f)}`],
-    d.tree && ['tree', 'Ability tree', `<h2>Ability tree</h2><p class="small mute">${f(d.tree.note)}</p><table class="stack"><thead><tr><th>Level</th>${(d.tree.heads || ['Pick']).map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${d.tree.rows.map(r => `<tr><td><b>${esc(r[0])}</b></td>${r.slice(1).map(c => `<td>${d.tree.heads ? f(c) : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`],
+    d.tree && ['tree', 'Ability tree', `<h2>Ability tree</h2><p class="small mute">${f(d.tree.note)}</p><table class="stack"><thead><tr><th>Level</th>${(d.tree.heads || ['Pick']).map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${d.tree.rows.map(r => `<tr><td><b>${esc(r[0])}</b></td>${r.slice(1).map(c => `<td>${d.tree.heads ? f(c) : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>${d.levels ? `<h3>What you have at each level</h3><table class="stack"><thead><tr><th>Level</th><th>New abilities</th></tr></thead><tbody>${d.levels.map(l => `<tr><td><b>${esc(l[0])}</b></td><td>${f(l[1])}</td></tr>`).join('')}</tbody></table>` : ''}`],
     ['kb', 'Keybinds', `<h2>Keybinds</h2><p>Mapped to your layout. <a href="#keybinds">How the layout works</a>.</p>${keyboard(d, fac)}`],
     ['tips', d.mistakes ? 'Tips and mistakes' : 'Tips', `<h2>Tips</h2>${list(d.tips)}${d.mistakes ? `<h3>Common mistakes</h3>${list(d.mistakes)}` : ''}`],
     ['src', 'Sources', `<h2>Sources</h2><ul>${[...(d.srcs || []).filter(x => x[1] !== d.src), [`TodayinTOR 8.0 ${d.srcRep ? specName(d, fac) : `${d.imp} / ${d.rep}`} guide`, src, d.srcNote || '8.0: gear, tactical and stats; the rotation is an image chart']].map(x => `<li><a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a> <span class="small mute">${esc(x[2])}</span></li>`).join('')}<li><a href="https://www.swtor.com/patchnotes/game-update-8-0-masters-of-the-force/" target="_blank" rel="noopener">Official 8.0 patch notes</a> <span class="small mute">8.0: level 83 abilities and balance changes</span></li></ul><p class="small mute">See the <a href="#sources">accuracy notes</a> for what is and is not confirmed.</p>`]
@@ -182,6 +182,7 @@ function spec(id, fac) {
     <p class="flav">${esc(d.flav[fac])}</p>
     <div class="tagrow"><span class="pill ${fac}">${fac==='imp'?'Empire':'Republic'}</span><span class="pill ${d.role}">${roleName[d.role]}</span><span class="pill">${d.dmg}</span><span class="pill">${st.armor} armor</span><span class="pill">Difficulty: ${diffName[d.diff]}</span></div>
     <a class="btn" href="${specHref(d, other)}">${other==='imp'?'Empire':'Republic'} mirror: ${specName(d, other)}</a>
+    ${TRAIN[d.id] ? `<a class="btn trlink" href="#trainer-${d.id}-${fac}">Practise in the trainer</a>` : ''}
     <p class="small mute sibs">Other ${st[fac].ac} specs: ${siblings.map(x => `<a href="${specHref(x, fac)}">${x[fac]}</a>`).join(' · ')}</p>
    </div><div class="glance"><h2>At a glance</h2><dl>${glance.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div></div></section>
   <div class="wrap specbody">
@@ -322,7 +323,7 @@ function glossary() {
    <input class="search" id="q" type="search" placeholder="Search terms" aria-label="Search"><dl class="glossary" id="list">${GUIDES.glossary.map(([k, v]) => `<div data-s="${esc((k + ' ' + v).toLowerCase())}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
 }
 function more() {
-  const c = [['#changes','8.0 changes','Everything new in Masters of the Force.'],['#gearing','Gearing guide','Currencies, item ratings and the path to 380.'],['#keybinds','Keybind maps','Every spec mapped to your keyboard and mouse layout.'],['#ventures','Ventures guide','Classic and Expert Ventures: rules, rewards, consumables and vendors.'],['#venture-stages','Classic Venture checklist','Every Stage 1-5 objective by planet, with Dynamic Encounters. Tick as you go.'],['#challenge-tokens','Challenge Token farming','Where Venture tokens come from and how to get more.'],['#lookup','Utility and tactical lookup','All level-83 abilities and tacticals, searchable.'],['#quiz','Class picker','Find a spec that fits how you like to play.'],['#glossary','Glossary','MMO and SWTOR terms explained.'],['#new-tank','New Tank Guide','Threat, positioning and cooldowns.'],['#new-healer','New Healer Guide','Triage, resources and screen setup.'],['#sources','Sources and accuracy','Where the information comes from.']];
+  const c = [['#changes','8.0 changes','Everything new in Masters of the Force.'],['#gearing','Gearing guide','Currencies, item ratings and the path to 380.'],['#keybinds','Keybind maps','Every spec mapped to your keyboard and mouse layout.'],['#trainer','Shield Specialist trainer','Practise the opener, rotation and defensives on your own keys.'],['#ventures','Ventures guide','Classic and Expert Ventures: rules, rewards, consumables and vendors.'],['#venture-stages','Classic Venture checklist','Every Stage 1-5 objective by planet, with Dynamic Encounters. Tick as you go.'],['#challenge-tokens','Challenge Token farming','Where Venture tokens come from and how to get more.'],['#lookup','Utility and tactical lookup','All level-83 abilities and tacticals, searchable.'],['#quiz','Class picker','Find a spec that fits how you like to play.'],['#glossary','Glossary','MMO and SWTOR terms explained.'],['#new-tank','New Tank Guide','Threat, positioning and cooldowns.'],['#new-healer','New Healer Guide','Triage, resources and screen setup.'],['#sources','Sources and accuracy','Where the information comes from.']];
   return `<div class="wrap" style="padding:30px 20px 40px"><h1>More guides</h1><div class="grid">${c.map(x => `<a class="card" href="${x[0]}"><h3>${x[1]}</h3><p class="mute">${x[2]}</p></a>`).join('')}</div></div>`;
 }
 function guidePage(g) {
@@ -376,10 +377,17 @@ function ventureStages() {
 }
 
 /* ---------- router ---------- */
+/* what the trainer needs to know about a spec: names and keys for one faction */
+function trainerCtx(id, fac) {
+  const d = discOf(id), t = tr(styleOf(d.style), fac), [c1, c2] = d.pal[fac];
+  document.documentElement.style.setProperty('--c1', c1); document.documentElement.style.setProperty('--c2', c2);
+  return {d, fac, esc, title: specName(d, fac), href: specHref(d, fac), name: n => fac === 'rep' ? (KB_REP[n] ?? t(n)) : n, fill: x => fill(x, t), binds: kbRows(d, fac)};
+}
 function route() {
   const h = (curHash || '#home').slice(1);
   document.documentElement.style.setProperty('--c1', '#e8b75a'); document.documentElement.style.setProperty('--c2', '#7f5a1e');
-  let html, nav = h;
+  TRAINER.off?.();
+  let html, nav = h, tctx;
   let m;
   if (h === 'home' || h === '') html = home();
   else if (h === 'specs') html = specs();
@@ -389,6 +397,7 @@ function route() {
     if (own && own !== '#' + h) { curHash = own; try { history.replaceState(null, '', own); } catch (e) {} } // old address: show the page's own one
     html = spec(m[1], m[2]); nav = 'specs';
   }
+  else if ((m = h.match(/^trainer(?:-([a-z]+)-(imp|rep))?$/)) && TRAIN[m[1] || 'shieldtech']) { tctx = trainerCtx(m[1] || 'shieldtech', m[2] || 'rep'); html = TRAINER.html(tctx); nav = 'specs'; }
   else if (h === 'flashpoints') html = contentIndex(FLASHPOINTS, 'fp');
   else if (h === 'operations') html = contentIndex(OPERATIONS, 'op');
   else if ((m = h.match(/^fp-([a-z0-9-]+)$/))) { html = content(FLASHPOINTS.find(x => x.id === m[1]), 'fp'); nav = 'flashpoints'; }
@@ -403,7 +412,7 @@ function route() {
   else if (h === 'more') html = more();
   else if (/^(s-|b\d)/.test(h)) return; // in-page anchors
   else html = notFound();
-  app.innerHTML = html; setNav(nav); window.scrollTo(0, 0); after(h); spy();
+  app.innerHTML = html; setNav(nav); window.scrollTo(0, 0); after(h); if (tctx) TRAINER.init(tctx); spy();
 }
 function after(h) {
   /* phone layout hides table headers, so each cell carries its column name for the CSS to show */
