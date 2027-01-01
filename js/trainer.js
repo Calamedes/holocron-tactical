@@ -5,7 +5,7 @@ window.TRAINER = (() => {
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem('ht-tr-' + k)) ?? d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem('ht-tr-' + k, JSON.stringify(v)); } catch (e) {} };
   const DRILLS = {opener:['Opener','Press the opener in order.'], rot:['Rotation','A practice boss. Press the best ability for what you see, 30 times.'], absorb:['Emergency absorb','A big hit is coming and your main absorb is on cooldown.'], calls:['Defense calls','Read what is about to happen and press the right answer.']};
-  const opts = {drill:'opener', help:'show', pace:'off', start:'far', level:MAX};
+  const opts = {drill:'opener', help:'show', start:'far', level:MAX};
   let run = null;
 
   function html(ctx) {
@@ -16,12 +16,10 @@ window.TRAINER = (() => {
      <p class="lede">Practise on your own keys. Press them on your keyboard and mouse, or tap the pad.</p>
      <div class="trset">${seg('drill', 'Drill', Object.entries(DRILLS).map(([k, v]) => [k, v[0]]))}
       ${seg('help', 'Help', [['show','Show ability and key'],['name','Ability only'],['none','From memory']])}
-      ${seg('pace', 'Clock', [['off','None'],['slow','Half speed'],['game','Game speed']])}
       <div id="trstart">${seg('start', 'Opener starts', [['far','At range'],['near','Already close']])}</div>
       <label class="trlv">Your level <input type="number" id="trlv" min="15" max="${MAX}" value="${opts.level}" inputmode="numeric"></label></div>
-     <section class="trstage" id="trstage" tabindex="-1" aria-label="Practice area"><p class="trhint" id="trhint"></p>
+     <section class="trstage" id="trstage" tabindex="-1" aria-label="Practice area"><div class="trhint" id="trhint"></div>
       <div id="trstate"></div><div class="trprompt" id="trprompt"></div>
-      <div class="trbar" id="trbar" hidden><i></i></div>
       <p class="trmsg" id="trmsg" role="status"></p>
       <div class="tracts"><button type="button" class="btn" id="trgo">Start</button><span class="mute" id="trscore"></span></div></section>
      <div class="trpads" id="trpad"></div>
@@ -45,7 +43,6 @@ window.TRAINER = (() => {
     const steps = list => list.map(([n, why, kind]) => ({n: own(n), why, kind})).filter(s => s.n);
     const msg = (t, c = '') => { const m = $('#trmsg'); m.className = 'trmsg ' + c; m.innerHTML = t; };
     const kbd = k => `<kbd>${esc(k || 'no key')}</kbd>`;
-    const scale = () => opts.pace === 'slow' ? 2 : 1;
 
     function pad() {
       const want = run && opts.help === 'show' ? run.want?.() : null, wk = want && slotOf(want), names = !run || opts.help === 'show';
@@ -58,21 +55,15 @@ window.TRAINER = (() => {
     function slots(active) { const m = mouse(), t = Object.values(m); $('#trslots').innerHTML = SLOTS.map(s => `<button type="button" class="key" data-trs="${s}" aria-pressed="${s === active}"><span class="kk">${s}</span><span class="ka">${s === active ? 'Press it now' : t.includes(s) ? 'Set' : 'Not set'}</span></button>`).join(''); }
     let teaching = null;
 
-    /* ---------- clock ---------- */
-    function clock(sec) { const bar = $('#trbar'); clearTimeout(run.timer); if (opts.pace === 'off' || !sec) { bar.hidden = true; return; }
-      const ms = sec * 1000 * scale(); bar.hidden = false; const i = bar.firstElementChild; i.style.animation = 'none'; i.offsetWidth; i.style.animation = `trbar ${ms}ms linear forwards`;
-      const r = run; run.timer = setTimeout(() => { if (run !== r) return; r.miss++; r.streak = 0; msg(`Too slow. ${opts.help === 'none' ? '' : `Press ${kbd(slotOf(r.want()))}.`}`, 'bad'); score(); clock(sec); }, ms); }
     const score = () => { $('#trscore').textContent = run ? `${run.hit} right, ${run.miss} missed` : ''; };
     function hit() { run.hit++; score(); }
     function miss(t) { run.miss++; msg(t, 'bad'); score(); }
     function finish(extra = '') {
-      const r = run, key = [ctx.d.id, opts.drill, opts.drill === 'opener' ? opts.start : '', opts.help, opts.pace, opts.level].join('|'), best = load('best', {}), sec = (performance.now() - r.t0) / 1000;
-      clearTimeout(r.timer); run = null; $('#trbar').hidden = true;
-      const old = best[key], better = !old || r.miss < old.m || (r.miss === old.m && sec < old.s);
-      if (better) { best[key] = {m: r.miss, s: sec}; save('best', best); }
-      $('#trgo').textContent = 'Go again'; $('#trstate').innerHTML = '';
-      $('#trprompt').innerHTML = `<b>${r.miss ? `${r.miss} missed` : 'Clean run'}</b><span>${r.hit} right in ${sec.toFixed(1)}s. ${better && old ? 'New best for these settings.' : old ? `Best: ${old.m} missed, ${old.s.toFixed(1)}s.` : 'First result saved.'}</span>`;
-      const tip = r.miss ? '' : opts.help === 'show' ? 'Next, set Help to Ability only.' : opts.help === 'name' ? 'Next, try it from memory.' : opts.pace !== 'game' ? 'Next, speed up the clock.' : 'You know this one.';
+      const r = run, key = [ctx.d.id, opts.drill, opts.drill === 'opener' ? opts.start : '', opts.help, opts.level].join('|'), best = load('best', {}), old = best[key]?.m;
+      run = null; if (old == null || r.miss < old) { best[key] = {m: r.miss}; save('best', best); }
+      $('#trgo').textContent = 'Go again'; $('#trstate').innerHTML = ''; chain();
+      $('#trprompt').innerHTML = `<b>${r.miss ? `${r.miss} missed` : 'Clean run'}</b><span>${r.hit} right. ${old == null ? 'First result saved.' : r.miss < old ? 'New best for these settings.' : `Best: ${old} missed.`}</span>`;
+      const tip = r.miss ? '' : opts.help === 'show' ? 'Next, set Help to Ability only.' : opts.help === 'name' ? 'Next, try it from memory.' : 'You know this one.';
       msg(extra + tip, 'ok'); $('#trscore').textContent = ''; pad();
     }
     const ask = (n, count) => opts.help === 'none' ? `<b>${count}</b><span>What do you press?</span>` : `<b>${esc(name(n))}</b><span>${count}${opts.help === 'show' ? ` · ${kbd(slotOf(n))}` : ''}</span>`;
@@ -80,14 +71,14 @@ window.TRAINER = (() => {
     /* ---------- fixed sequences: opener and emergency absorb ---------- */
     function sequence(list, o = {}) {
       let i = 0, shieldEnd = 0;
-      const show = () => { const s = list[i]; $('#trprompt').innerHTML = ask(s.n, `Step ${i + 1} of ${list.length}`); pad(); clock(i === 0 ? 4 : o.hold === i ? 6 : list[i - 1].kind === 'ch' ? 4 : 2.5); };
-      run = {hit: 0, miss: 0, t0: performance.now(), want: () => list[i].n, press(n) {
+      const show = () => { const s = list[i]; $('#trprompt').innerHTML = ask(s.n, `Step ${i + 1} of ${list.length}`); chain(i); pad(); };
+      run = {hit: 0, miss: 0, want: () => list[i].n, press(n) {
         const s = list[i];
         if (n !== s.n) return miss(opts.help === 'none' ? `Not ${esc(name(n))}. Try again.` : `That was ${esc(name(n))}. You want ${esc(name(s.n))} on ${kbd(slotOf(s.n))}.`);
         const left = shieldEnd - performance.now();
-        if (o.hold === i && left > 0) return miss(`Too early. The 3s shield still has ${(left / 1000 / scale()).toFixed(1)}s, so the two absorbs overlap. Wait for it.`);
+        if (o.hold === i && left > 0) return miss(`Too early. The 3s shield still has ${(left / 1000).toFixed(1)}s, so the two absorbs overlap. Wait for it.`);
         hit(); msg(txt(s.why), 'ok');
-        if (o.hold && i === 0) { const ms = 3000 * scale(); shieldEnd = performance.now() + ms; $('#trstate').innerHTML = `<div class="trshield"><span>3s absorb shield${scale() > 1 ? ' (half speed)' : ''}</span><i style="animation:trbar ${ms}ms linear forwards"></i></div>`; }
+        if (o.hold && i === 0) { const ms = 3000; shieldEnd = performance.now() + ms; $('#trstate').innerHTML = `<div class="trshield"><span>3s absorb shield</span><i style="animation:trbar ${ms}ms linear forwards"></i></div>`; }
         if (++i >= list.length) return finish(txt(o.done || '') + ' ');
         show();
       }};
@@ -98,8 +89,8 @@ window.TRAINER = (() => {
     function calls() {
       const all = T.calls.filter(c => own(c[1]) && opts.level >= (c[3] || 0)), list = all.map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 10);
       let i = 0; const cur = () => own(list[i][1]);
-      const show = () => { $('#trprompt').innerHTML = `<b class="trcall">${txt(list[i][0])}</b><span>${i + 1} of ${list.length}${opts.help === 'none' ? '' : ` · ${esc(name(cur()))}`}${opts.help === 'show' ? ` · ${kbd(slotOf(cur()))}` : ''}</span>`; pad(); clock(4); };
-      run = {hit: 0, miss: 0, t0: performance.now(), want: cur, press(n) {
+      const show = () => { $('#trprompt').innerHTML = `<b class="trcall">${txt(list[i][0])}</b><span>${i + 1} of ${list.length}${opts.help === 'none' ? '' : ` · ${esc(name(cur()))}`}${opts.help === 'show' ? ` · ${kbd(slotOf(cur()))}` : ''}</span>`; pad(); };
+      run = {hit: 0, miss: 0, want: cur, press(n) {
         if (n !== cur()) return miss(`Not ${esc(name(n))}.${opts.help === 'none' ? ' Try again.' : ` Use ${esc(name(cur()))}.`}`);
         hit(); msg(`${esc(name(n))}: ${txt(list[i][2])}`, 'ok'); if (++i >= list.length) return finish(); show();
       }};
@@ -138,16 +129,16 @@ window.TRAINER = (() => {
         else if (n === 'Shatter Slug') { s.cd[n] = 9; s.cells -= 15; }
         else if (n === 'Flame Burst' || n === 'Flame Sweep') { if (s.free) s.free--; else s.cells -= 18; }
         if (n !== FT && opts.level >= 43 && s.engine <= 0 && Math.random() < .75) { s.proc = true; s.cd[FT] = 0; s.engine = 15; }
-        s.n++; pass(sec); s.last = sec;
+        s.n++; pass(sec);
       };
       const show = () => {
         const w = best()[0], track = [PD, FT, 'Rocket Punch', 'Rail Shot', own('Shatter Slug')].filter(Boolean);
         $('#trstate').innerHTML = `<div class="trres"><span>${esc(name('Heat Screen'))}: <b>${s.scr}</b>${PD ? '' : ' (from level 35)'}</span><span>Energy: <b>${Math.round(s.cells)}%</b></span><span>Absorb buff: <b>${s.absorb > 0 ? s.absorb.toFixed(1) + 's' : 'off'}</b></span><span>Targets: <b>${s.adds > 0 ? '3' : '1'}</b></span>${s.free ? `<span>Free ${esc(name('Flame Burst'))}: <b>${s.free}</b></span>` : ''}${PHO ? `<span>Missiles: <b>${s.miss}</b></span>` : ''}</div>
          <div class="trcds">${track.map(n => `<span class="${cd(n) > 0 ? '' : n === PD && s.scr < 3 ? '' : 'up'}">${esc(name(n))} <b>${cd(n) > 0 ? Math.ceil(cd(n)) + 's' : n === PD && s.scr < 3 ? 'needs 3' : n === FT && s.proc ? 'proc' : 'ready'}</b></span>`).join('')}</div>`;
-        $('#trprompt').innerHTML = ask(w, `${s.n + 1} of ${total}`); pad(); clock((s.last || GCD) + 1);
+        $('#trprompt').innerHTML = ask(w, `${s.n + 1} of ${total}`); chain(Math.max(0, rotList().findIndex(x => x.n === w && (w !== FT || !!x.proc === s.proc)))); pad();
       };
       if (own('Rising Phoenix')) s.free = 2;
-      run = {hit: 0, miss: 0, t0: performance.now(), want: () => best()[0], press(n) {
+      run = {hit: 0, miss: 0, want: () => best()[0], press(n) {
         const [w, why] = best();
         if (n === PHO && n !== w) {
           if (!s.miss) return msg('No missiles left. They reload on a long cooldown.');
@@ -160,15 +151,22 @@ window.TRAINER = (() => {
       show();
     }
 
+    /* the whole chain, kept above the drill; the rotation shows its priority order. From memory hides it while you play. */
+    const rotList = () => T.prio.map(([n, note, proc]) => ({n: own(n), note, proc})).filter(x => x.n && (!x.proc || opts.level >= 43));
+    function chain(at = -1) {
+      const list = opts.drill === 'opener' ? steps(T.opener[opts.start]) : opts.drill === 'absorb' ? steps(opts.level >= 83 ? T.absorb : T.absorbLow) : opts.drill === 'rot' ? rotList() : [];
+      const hide = run && opts.help === 'none', keys = !run || opts.help === 'show', rot = opts.drill === 'rot';
+      $('#trhint').innerHTML = hide || !list.length ? '' : `<span class="trlead">${rot ? 'Priority, highest first' : 'Full chain'}</span><ol>${list.map((x, i) => `<li class="${i === at ? 'now' : !rot && i < at ? 'done' : ''}"${i === at ? ' aria-current="step"' : ''}>${esc(name(x.n))}${x.note ? ` (${x.note})` : ''}${keys ? ' ' + kbd(slotOf(x.n)) : ''}</li>`).join('')}</ol>`;
+    }
+
     function idle() {
-      stop(); const dr = DRILLS[opts.drill]; $('#trstart').hidden = opts.drill !== 'opener'; $('#trgo').textContent = 'Start'; $('#trstate').innerHTML = ''; $('#trbar').hidden = true; $('#trscore').textContent = '';
+      stop(); const dr = DRILLS[opts.drill]; $('#trstart').hidden = opts.drill !== 'opener'; $('#trgo').textContent = 'Start'; $('#trstate').innerHTML = ''; $('#trscore').textContent = '';
       $('#trprompt').innerHTML = `<b>${dr[0]}</b><span>${dr[1]}</span>`;
-      const list = opts.drill === 'opener' ? steps(T.opener[opts.start]) : opts.drill === 'absorb' ? steps(opts.level >= 83 ? T.absorb : T.absorbLow) : null;
-      $('#trhint').innerHTML = list ? list.map(x => `${esc(name(x.n))} ${kbd(slotOf(x.n))}`).join(' <span aria-hidden="true">›</span> ') : '';
+      chain();
       msg(opts.drill === 'absorb' && opts.level < 83 ? txt('Below level 83, {Energy Yield} does not reset {Payday}, so the last step waits for its own cooldown.') : ''); pad();
     }
     function start() {
-      stop(); $('#trhint').innerHTML = ''; $('#trgo').textContent = 'Stop'; msg('');
+      stop(); chain(); $('#trgo').textContent = 'Stop'; msg('');
       if (opts.drill === 'opener') sequence(steps(T.opener[opts.start]), {done: 'Now go to the priority list.'});
       else if (opts.drill === 'absorb') { const l = steps(opts.level >= 83 ? T.absorb : T.absorbLow); sequence(l, {hold: l.length === 4 ? 3 : 0, done: l.length === 4 ? '{Payday} now covers you for 6s.' : ''}); }
       else if (opts.drill === 'calls') calls(); else rotation();
@@ -206,6 +204,6 @@ window.TRAINER = (() => {
     $('#trforget').addEventListener('click', () => { save('mouse', {}); teaching = null; $('#trteachmsg').textContent = 'Mouse setup cleared.'; slots(); });
     slots(); idle();
   }
-  function stop() { if (run) clearTimeout(run.timer); run = null; }
+  function stop() { run = null; }
   return {html, init};
 })();
