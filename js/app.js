@@ -207,6 +207,7 @@ function kbRows(d, fac) {
   const t = n => n == null ? null : (fac === 'rep' ? (KB_REP[n] ?? t0(n)) : n);
   const R = {};
   const put = (key, cat, ab) => { R[key] = {cat, ab: ab ? t(ab) : null}; };
+  if (b.only) { Object.entries(b.set).forEach(([key, [cat, ab]]) => put(key, cat, ab)); return R; }
   const used = new Set([b.f, ...b.g, ...b.t]), def = b.def || k.def;
   KB_LAYOUT.rot.forEach((key, i) => { const ab = b.rot[i]; put(key, 'rot', ab && !used.has(ab) ? ab : null); });
   put('6', 'def', def[0]); put('Up-Left', 'def', def[1]); put('Ctrl+6', 'def', def[2]);
@@ -232,12 +233,13 @@ function keyboard(d, fac) {
   const t = tr(styleOf(d.style), fac), nm = n => fac === 'rep' ? (KB_REP[n] ?? t(n)) : n, has = new Set(Object.values(R).map(r => r.ab));
   const picks = (BINDS[d.id].tree || KIT[d.style].tree).map(g => g.map(nm).filter(n => has.has(n))).filter(g => g.length);
   const pickNote = picks.length ? `<div class="note info"><b>Ability-tree picks:</b> these keys work only if you chose the ability in your tree. ${picks.map(g => g.length > 1 ? `Only one of ${g.slice(0, -1).map(n => `<b>${esc(n)}</b>`).join(', ')}${g.length > 2 ? ',' : ''} or <b>${esc(g[g.length - 1])}</b> at a time` : `<b>${esc(g[0])}</b>`).join('; ')}.</div>` : '';
-  const keyRow = layer => ['1','2','3','4','5','6','R','T','F','G','V'].filter(k => !(layer === 'Shift' && /[1-6]/.test(k))).map(k => { const key = layer ? layer + '+' + k : k, r = R[key]; return `<div class="key ${r ? 'c-' + r.cat : 'c-free'}"><span class="kk">${esc(key)}</span><span class="ka">${r && r.ab ? esc(r.ab) : '<i>free</i>'}</span></div>`; }).join('');
+  const keyRow = layer => ['1','2','3','4','5','6','R','T','F','G','V'].filter(k => !(layer === 'Shift' && /[1-6]/.test(k) && !R['Shift+' + k])).map(k => { const key = layer ? layer + '+' + k : k, r = R[key]; return `<div class="key ${r ? 'c-' + r.cat : 'c-free'}"><span class="kk">${esc(key)}</span><span class="ka">${r && r.ab ? esc(r.ab) : '<i>free</i>'}</span></div>`; }).join('');
   const mouse = layer => ['Up','Mid','Low'].map(rw => ['Left','Mid','Right'].map(c => { const key = (layer ? layer + '+' : '') + rw + '-' + c, r = R[key]; return `<div class="key ${r ? 'c-' + r.cat : 'c-free'}"><span class="kk">${rw}-${c}</span><span class="ka">${r && r.ab ? esc(r.ab) : '<i>free</i>'}</span></div>`; }).join('')).join('');
   const layers = ['', 'Shift', 'Ctrl'];
   return `<div class="box kbbox"><div class="fac" role="group" aria-label="Modifier layer">${layers.map((l, i) => `<button class="all" data-kbl="${i}" data-kb="${id}" aria-pressed="${i === 0}">${l || 'No modifier'}</button>`).join('')}</div>
    ${layers.map((l, i) => `<div class="kbl" data-kb="${id}" data-l="${i}" ${i ? 'hidden' : ''}><div class="kbgrid">${keyRow(l)}</div><h3 style="margin-top:16px">Mouse side buttons ${l ? '(' + l + ')' : ''}</h3><div class="mgrid">${mouse(l)}</div></div>`).join('')}
    <div class="legend" style="margin-top:12px">${Object.entries(KB_LAYOUT.cats).map(([c, n]) => `<span><i class="c-${c}"></i>${n}</span>`).join('')}</div></div>
+   ${BINDS[d.id].unbound ? `<div class="note info"><b>Not on a key yet:</b> ${BINDS[d.id].unbound.map(n => esc(nm(n))).join(', ')}.</div>` : ''}
    ${pickNote}
    <details><summary>Keybinds as a list</summary><table class="stack"><thead><tr><th>Key</th><th>Ability</th><th>Type</th></tr></thead><tbody>${Object.entries(R).filter(([, r]) => r.ab).map(([k, r]) => `<tr><td>${esc(k)}</td><td>${esc(r.ab)}</td><td>${KB_LAYOUT.cats[r.cat]}</td></tr>`).join('')}</tbody></table></details>`;
 }

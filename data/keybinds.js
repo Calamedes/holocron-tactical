@@ -1,11 +1,14 @@
 /* Keybind maps for Scotty's layout.
    Keyboard: 1-5, V, R = rotation · 6 = main defensive · F = spammable · G = cooldown · T = primary AoE · Shift+V = battle-stealth.
-   Shift+<key> and Ctrl+<key> = extra buttons. There is no Shift+1 to Shift+6 on any spec: the second defensive goes on mouse Up-Left, the third on Ctrl+6.
+   Shift+<key> and Ctrl+<key> = extra buttons. The rules never use Shift+1 to Shift+6: the second defensive goes on mouse Up-Left, the third on Ctrl+6.
    Fixed mouse buttons: Mid-Left = stealth (Sniper: Take Cover, with Crouch on Shift+Mid-Left; Marauder: Force Charge), Mid-Mid = interrupt,
    Low-Left = auto-run, Shift+Low-Left = speed boost, Ctrl+Low-Left = mount.
+   Scotty's mouse sends F4 for Mid-Left, F5 for Mid-Mid, and 7, 8, 9 for Low-Left, Low-Mid, Low-Right (KB_LAYOUT.mouse, used by the trainer).
+   A spec with only:true shows exactly its own set and nothing from the rules below; unbound lists useful abilities it has no key for.
    Fill rule: everything else (more, then fill) takes the first free slot in KB_LAYOUT.order. Keyboard first, then Shift+keyboard, and the mouse only when those are full.
    Names are Imperial; Republic pages translate them with the combat style's name map. */
 window.KB_LAYOUT = {
+  mouse: {F4:'Mid-Left', F5:'Mid-Mid', Digit7:'Low-Left', Digit8:'Low-Mid', Digit9:'Low-Right'},
   rot: ['1','2','3','4','5','V','R'],
   order: ['1','2','3','4','5','V','R','F','G','T','Shift+R','Shift+F','Shift+G','Shift+T',
           'Mid-Right','Up-Mid','Up-Right','Low-Mid','Low-Right','Shift+Mid-Mid','Ctrl+Mid-Mid','Shift+Mid-Right','Shift+Up-Mid','Shift+Up-Right','Shift+Low-Mid','Shift+Low-Right'],
@@ -47,7 +50,15 @@ window.BINDS = {
   bodyguard:    {rot:['Kolto Shell','Healing Scan','Emergency Scan','Rapid Scan','Progressive Scan','Unload','Explosive Ventilation'], f:'Kolto Shot', sf:'Rapid Shots', g:['Supercharged Gas','Raidbuff / adrenal','Thermal Sensor Override'], t:['Kolto Missile','Sweeping Blasters',null], last:['Rail Shot','Power Shot','Fusion Missile']},
   ap:           {rot:['Rail Shot','Rocket Punch','Thermal Detonator','Energy Burst','Retractable Blade','Power Yield','Personal Heavy Ordnance Salvo'], f:'Magnetic Blast', sf:'Rapid Shots', def:['Energy Shield','Kolto Overload','Sonic Missile'], g:['Explosive Fuel','Raidbuff / adrenal','Vent Heat'], t:['Flame Sweep','Shatter Slug','Deadly Onslaught'], set:{'Shift+R':['rot','Personal Heavy Ordnance']}, tree:[['Terminator Droid'],['Jet Charge'],['Hydraulic Overrides','Electro Dart']]},
   pyrotech:     {rot:['Incendiary Missile','Searing Wave','Immolate','Flaming Fist','Rail Shot','Scorch','Personal Heavy Ordnance'], f:'Flame Burst', sf:'Rapid Shots', def:['Energy Shield','Kolto Overload','Sonic Missile'], g:['Explosive Fuel','Raidbuff / adrenal','Vent Heat'], t:['Flame Sweep','Deadly Onslaught',null], set:{'Shift+R':['rot','Thermal Yield']}, tree:[['Terminator Droid'],['Jet Charge'],['Hydraulic Overrides']]},
-  shieldtech:   {rot:['Payday','Rocket Punch','Rail Shot','Flamethrower','Shatter Slug','Energy Yield','Personal Heavy Ordnance'], f:'Flame Burst', sf:'Rapid Shots', def:['Energy Shield',null,'Oil Slick'], g:['Explosive Fuel','Kolto Overload','Vent Heat'], t:['Flame Sweep','Deadly Onslaught',null], set:{'Shift+R':['aoe','Sonic Missile'],'Mid-Left':['move','Rising Phoenix'],'Shift+V':['util','Grapple'],'Up-Left':['cd','Raidbuff / adrenal']}, last:['Guard'], tree:[['Terminator Droid'],['Payday'],['Hydraulic Overrides','Electro Dart']]}
+  /* read off Scotty's own action bars, Jan 1 2027 */
+  shieldtech:   {only:true, set:{
+      '1':['rot','Payday'],'2':['rot','Rocket Punch'],'3':['rot','Rail Shot'],'4':['rot','Flamethrower'],'5':['rot','Shatter Slug'],'6':['def','Energy Shield'],
+      'R':['rot','Personal Heavy Ordnance'],'T':['aoe','Flame Sweep'],'F':['fill','Flame Burst'],'G':['cd','Explosive Fuel'],'V':['def','Energy Yield'],
+      'Shift+4':['util','Neural Dart'],'Shift+R':['aoe','Sonic Missile'],'Shift+T':['aoe','Deadly Onslaught'],'Shift+F':['fill','Rapid Shots'],'Shift+G':['def','Kolto Overload'],'Shift+V':['util','Grapple'],'Ctrl+V':['def','Oil Slick'],
+      'Mid-Left':['move','Rising Phoenix'],'Mid-Mid':['util','Quell'],'Low-Left':['move','Auto-run'],
+      'Shift+Mid-Left':['util','Guard'],'Shift+Mid-Mid':['util','Carbonize'],'Shift+Low-Left':['move','Hydraulic Overrides'],'Shift+Low-Mid':['util','Determination'],
+      'Ctrl+Low-Left':['move','Mount'],'Ctrl+Low-Mid':['move','Rocket Boost']},
+    unbound:['Vent Heat','Medpac','Raidbuff / adrenal'], tree:[['Payday'],['Hydraulic Overrides']]}
 };
 /* Republic names for kit abilities not already in the class maps */
 window.KB_REP = {'Whirlwind':'Force Lift','Force Pull':'Force Pull','Unleash':'Resolute','Adrenal':'Adrenal','Jolt':'Mind Snap','Electrocute':'Force Stun','Disruption':'Force Kick','Force Choke':'Force Stasis','Intimidating Roar':'Awe','Distraction':'Distraction','Debilitate':'Dirty Kick','Flash Bang':'Flash Grenade','Covered Escape':'Hightail It','Sleep Dart':'Tranquilizer','Disabling Shot':'Disabling Shot','Electro Dart':'Cryo Grenade','Concussion Missile':'Concussive Round','Rocket Out':'Propulsion Round','Jet Boost':'Concussion Charge','Determination':'Tenacity','Hydraulic Overrides':'Hold the Line','Quell':'Riot Strike','Carbonize':'Neural Surge','Neural Dart':'Neural Jolt','Taunt':'Taunt','Chaff Flare':'Diversion','Hunter Killer Droid':'Advanced Recon Droid','Terminator Droid':'Suppression Droid','Maim':'Below the Belt','Infiltrate':'Smuggle','Death from Above':'Mortar Volley','Sweeping Blasters':'Hail of Bolts','Mad Dash':'Blade Blitz','Grapple':'Harpoon','Stealth':'Stealth','Phase Walk':'Phase Walk','Fusion Missile':'Plasma Grenade','Toxic Haze':'Bushwhack','Diagnostic Scan':'Diagnostic Scan','Spike':'Spinning Kick','Vent Heat':'Recharge Cells'};

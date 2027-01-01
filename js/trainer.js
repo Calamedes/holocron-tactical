@@ -23,8 +23,8 @@ window.TRAINER = (() => {
       <p class="trmsg" id="trmsg" role="status"></p>
       <div class="tracts"><button type="button" class="btn" id="trgo">Start</button><span class="mute" id="trscore"></span></div></section>
      <div class="trpads" id="trpad"></div>
-     <details id="trteach"><summary>Set up mouse side buttons</summary><p>A browser can't tell which side button you pressed until you show it once. Pick a position, then press that button on your mouse. If nothing happens, the browser can't see that button, so tap the pad instead.</p>
-      <div class="mgrid" id="trslots"></div><p class="small" id="trteachmsg" role="status"></p><button type="button" class="btn ghost" id="trforget">Clear mouse setup</button></details>
+     <details id="trteach"><summary>Set up mouse side buttons</summary><p>These are already set: Mid-Left (F4), Mid-Mid (F5), and Low-Left, Low-Mid and Low-Right (7, 8 and 9). F5 won't reload the page while a drill is running. To set another button, pick a position, then press that button on your mouse. If nothing happens, the browser can't see that button, so tap the pad instead.</p>
+      <div class="mgrid" id="trslots"></div><p class="small" id="trteachmsg" role="status"></p><button type="button" class="btn ghost" id="trforget">Reset mouse setup</button></details>
      <details><summary>What the practice boss simplifies</summary><p>Cooldowns and procs follow the 8.0 tooltips where we have them. Energy costs, energy regeneration, how often you shield, and the ${esc(name('Shatter Slug'))} cooldown are estimates, and alacrity is left out. It trains what to press next; it does not predict damage or survival.</p></details></div>`;
   }
 
@@ -50,11 +50,12 @@ window.TRAINER = (() => {
     function pad() {
       const want = run && opts.help === 'show' ? run.want?.() : null, wk = want && slotOf(want), names = !run || opts.help === 'show';
       const b = key => { const l = label(key); return `<button type="button" class="key c-${binds[key]?.ab ? binds[key].cat : 'free'}${wk === key ? ' want' : ''}" data-trk="${key}" ${binds[key]?.ab ? '' : 'disabled'}><span class="kk">${esc(key)}</span><span class="ka">${names ? esc(l) || '<i>free</i>' : ''}</span></button>`; };
-      const shift = ['R','T','F','G','V'].map(k => 'Shift+' + k), ctrl = ['6','G','T'].map(k => 'Ctrl+' + k);
-      const mx = ['Shift+Mid-Mid','Ctrl+Mid-Mid','Shift+Low-Left','Ctrl+Low-Left'];
+      const shift = [...KEYS.slice(0, 6), 'R','T','F','G','V'].map(k => 'Shift+' + k), ctrl = ['6','F','G','T','V'].map(k => 'Ctrl+' + k);
+      const mx = ['Shift+', 'Ctrl+'].flatMap(m => SLOTS.map(x => m + x));
       $('#trpad').innerHTML = `<div><h2>Keyboard</h2><div class="kbgrid">${[...KEYS, ...shift, ...ctrl].filter(k => binds[k]?.ab).map(b).join('')}</div></div><div><h2>Mouse side buttons</h2><div class="mgrid">${SLOTS.map(b).join('')}</div><div class="mgrid trmx">${mx.filter(k => binds[k]?.ab).map(b).join('')}</div></div>`;
     }
-    const mouse = () => load('mouse', {});
+    /* buttons the person taught, on top of the keys their mouse is known to send */
+    const taught = () => load('mouse', {}), mouse = () => ({...KB_LAYOUT.mouse, ...taught()});
     function slots(active) { const m = mouse(), t = Object.values(m); $('#trslots').innerHTML = SLOTS.map(s => `<button type="button" class="key" data-trs="${s}" aria-pressed="${s === active}"><span class="kk">${s}</span><span class="ka">${s === active ? 'Press it now' : t.includes(s) ? 'Set' : 'Not set'}</span></button>`).join(''); }
     let teaching = null;
 
@@ -186,14 +187,14 @@ window.TRAINER = (() => {
       const p = mods(e), k = code.replace(/^(Digit|Key)/, ''); if (/^(Shift|Control|Alt|Meta)/.test(code)) return;
       e.preventDefault(); const say = $('#trteachmsg');
       if (KEYS.includes(k) && !p && k !== code) { say.textContent = `That button sends ${k}, which is already one of your keyboard keys, so the trainer can't tell them apart. Tap the pad for this one.`; teaching = null; return slots(); }
-      const m = mouse(); for (const x in m) if (m[x] === teaching) delete m[x]; m[p + code] = teaching; save('mouse', m); say.textContent = `${teaching} is set.`; teaching = null; slots();
+      const m = taught(); for (const x in m) if (m[x] === teaching) delete m[x]; m[p + code] = teaching; save('mouse', m); say.textContent = `${teaching} is set.`; teaching = null; slots();
     }
     const live = () => { if (document.contains(stage)) return true; off(); return false; };
     const onKey = e => { if (!live() || e.repeat || e.metaKey || e.altKey) return;
       if (teaching) { if (e.key === 'Escape') { teaching = null; return slots(); } return teach(e, e.code); }
       if (!run || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       if (e.key === 'Escape') return idle();
-      const k = fromCode(e, e.code); if (k && binds[k]) { e.preventDefault(); pressKey(k); } };
+      const k = fromCode(e, e.code); if (k) { e.preventDefault(); pressKey(k); } };
     /* side buttons 4 and 5 are Back and Forward in a browser, so hold those while a drill runs */
     const onMouse = e => { if (!live() || e.button < 3) return; if (!teaching && !run) return; e.preventDefault(); if (e.type !== 'mousedown') return; const c = 'Btn' + e.button; if (teaching) return teach(e, c); const k = fromCode(e, c); if (k) pressKey(k); };
     const EV = ['mousedown', 'mouseup', 'auxclick'];
@@ -206,7 +207,7 @@ window.TRAINER = (() => {
     $('#trgo').addEventListener('click', () => run ? idle() : start());
     $('#trpad').addEventListener('click', e => { const b = e.target.closest('[data-trk]'); if (b) pressKey(b.dataset.trk); });
     $('#trslots').addEventListener('click', e => { const b = e.target.closest('[data-trs]'); if (!b) return; if (run) idle(); teaching = b.dataset.trs; $('#trteachmsg').textContent = ''; slots(teaching); });
-    $('#trforget').addEventListener('click', () => { save('mouse', {}); teaching = null; $('#trteachmsg').textContent = 'Mouse setup cleared.'; slots(); });
+    $('#trforget').addEventListener('click', () => { save('mouse', {}); teaching = null; $('#trteachmsg').textContent = 'Mouse setup is back to the default.'; slots(); });
     slots(); idle();
   }
   function stop() { run = null; }
