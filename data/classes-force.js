@@ -16,11 +16,20 @@ D.push({id:'madness', style:'sorcerer', imp:'Madness', rep:'Balance', role:'dps'
  summary:'A ranged DoT spec that keeps three damage-over-time effects rolling and spends procs between them. Strong in fights with movement and multiple targets because most damage keeps ticking while you reposition.',
  new83:{active:['Maddening Torrent','Replaces {Force Lightning}. A 6s-cooldown channel that consumes 40 Force over the channel. Each tick has a 50% chance to trigger {Dark Echo}, and the final tick applies {Deathmark}. Slows the target 50% and roots weak and standard enemies.'],
         passive:['Tempest of Rho','{Lightning Strike} and Overloaded Strike tick {Creeping Terror} an extra time (100% chance); {Force Lightning}-type channels do so 50% of the time. This is the old tactical rolled into the tree, so pick a new tactical.']},
- opener:[['Static Barrier','def','pre'],['Affliction','dot','pre'],['Polarity Shift','buff','off'],['Recklessness','buff','off'],['Raidbuff / adrenal','buff','off'],['Creeping Terror','dot'],['Death Field','aoe'],['Maddening Torrent','channel'],['Crushing Darkness','dot'],['Demolish','burst'],['Lightning Strike','filler']],
+ opener:[['Static Barrier','def','pre'],['Affliction','dot','pre'],['Polarity Shift','buff','off'],['Recklessness','buff','off'],['Raidbuff / adrenal','buff','off'],['Creeping Terror','dot'],['Death Field','aoe'],['Maddening Torrent','channel'],['Demolish','burst'],['Lightning Strike','filler']],
  openerNote:'Cast {Affliction} about 1.5s before the pull so it lands as combat starts. {Maddening Torrent} applies {Deathmark} on its last tick, so keep it right after {Death Field}.',
- priority:[['Keep Affliction and Creeping Terror up','Refresh in the last tick or two; never let either drop.'],['Death Field','On cooldown. It feeds the {Deathmark} window.'],['Maddening Torrent','On cooldown. Finish the channel for the {Deathmark} tick.'],['Crushing Darkness','Instant with its proc, or right after {Deathmark} is applied.'],['Demolish','On cooldown; hits much harder on low-health targets.'],['Force Leech','When resources dip, to restore Force.'],['Lightning Strike','Filler, and it extends {Creeping Terror} through the passive.']],
+ priority:[['Keep Affliction and Creeping Terror up','Refresh in the last tick or two; never let either drop.'],['Death Field','On cooldown. It feeds the {Deathmark} window.'],['Maddening Torrent','On cooldown. Finish the channel for the {Deathmark} tick.'],['Demolish','On cooldown; hits much harder on low-health targets.'],['Force Leech','When resources dip, to restore Force.'],['Lightning Strike','Filler, and it extends {Creeping Terror} through the passive.']],
+ rot:{intro:'Everything hangs on two DoTs and the {Deathmark} window. Refresh the DoTs when they are about to end, spend {Death Field} as soon as it is back, and fill in between. We built these blocks from the 8.0 priority list and Vulkk\'s 7.9 ability notes. They are our own examples, not a published sequence.',
+  blocks:[
+   {name:'Refresh', when:'{Creeping Terror} and {Affliction} are about to run out, or you have a new target.', seq:[['Creeping Terror','dot'],['Affliction','dot'],['Demolish','burst'],['Lightning Strike','filler']],
+    note:'{Creeping Terror} first, then {Affliction}. Do not refresh early: you only lose ticks.'},
+   {name:'Deathmark window', when:'{Death Field} is ready and both DoTs are running.', seq:[['Death Field','aoe'],['Maddening Torrent','channel'],['Demolish','burst'],['Lightning Strike','filler']],
+    note:'The last tick of {Maddening Torrent} applies {Deathmark}, so let the channel finish.'},
+   {name:'In between', when:'{Death Field} is on cooldown and both DoTs have time left.', seq:[['Demolish','burst'],['Force Leech','burst'],['Maddening Torrent','channel'],['Lightning Strike','filler']],
+    note:'{Force Leech} hits harder on a target with {Affliction}. Use {Lightning Strike} for any gap.'}],
+  rules:['Never let {Affliction} or {Creeping Terror} drop on the boss.', 'Use {Recklessness} just before {Death Field} or {Demolish}.', '{Demolish} took the place of {Crushing Darkness} at level 60, so they share one key.']},
  aoe:['{Death Field} on the pack','{Creeping Terror} and {Affliction} on the biggest targets','{Force Storm} while the group stacks'],
- cds:[['Polarity Shift','Use with your raid buff and adrenal for the alacrity window.'],['Recklessness','Stack it on your Crushing Darkness / Demolish window.'],['Static Barrier','Pre-cast and refresh; free mitigation.'],['Unnatural Preservation / Force Barrier','Emergency self-heal and full immunity.']],
+ cds:[['Polarity Shift','Use with your raid buff and adrenal for the alacrity window.'],['Recklessness','Use it just before {Death Field} or {Demolish}.'],['Static Barrier','Pre-cast and refresh; free mitigation.'],['Unnatural Preservation / Force Barrier','Emergency self-heal and full immunity.']],
  tree:{note:'At each of these levels you choose one of three. Names are this faction\'s own, from Jedipedia\'s 8.0 list. The picks and swaps are the ones marked in TodayinTOR\'s 8.0 PvE tree, which shows only icons, so we matched each icon to its name. The swap reasons are ours. Level 64 is the exception: the tree marks no favorite there, so we use the one marked for the other two specs.', heads:['Pick this','What it does','Swap to','Leave out'], rows:[
    ['23','{Unrelenting Affliction}','{Deathmark} charges have a 50% chance not to be used up.','None','{Death Brand} (turns {Death Field} into a single-target hit), {Sustained Corruption}'],
    ['27','{Plague Master}','{Shock} deals all the remaining damage of your DoTs at once, but its cooldown is 12s longer. Reapply the DoTs afterwards.','None','{Critical Movement}, {Overloaded Strike} (hits 2 more targets)'],
@@ -34,7 +43,7 @@ D.push({id:'madness', style:'sorcerer', imp:'Madness', rep:'Balance', role:'dps'
  stats:'dps380', statNote:'Uses the standard 1.3s GCD line: Alacrity 6 pieces + 2 augments.',
  gear:{tactical:'Overwhelming Offense (best in slot after the level-83 tree change)', implants:'Gathering Storm (green) and Unmatched Haste (red); free-to-play: one alacrity and one crit implant', relics:'std'},
  tips:['Most of your damage is ticking, so it is fine to move: refresh DoTs on the run and save casts for when you stand still.','Spread {Creeping Terror} and {Affliction} to adds that live longer than ~10 seconds.','8.0: {Maddening Torrent} got +5% damage on launch. Its last tick matters, so do not clip the channel.'],
- srcs:[['Jedipedia: Madness','https://swtor.jedipedia.net/en/combat-proficiencies/16141043684002841680','8.0: ability tree, Empire names'],['Jedipedia: Balance','https://swtor.jedipedia.net/en/combat-proficiencies/16141113650730447106','8.0: ability tree, Republic names']],
+ srcs:[['Vulkk 7.9 Madness Sorcerer PvE guide','https://vulkk.com/2022/02/19/swtor-7-0-madness-sorcerer-pve-guide-and-best-builds/','7.9: what each ability is for and when to hold it'],['Jedipedia: Madness','https://swtor.jedipedia.net/en/combat-proficiencies/16141043684002841680','8.0: ability tree, Empire names'],['Jedipedia: Balance','https://swtor.jedipedia.net/en/combat-proficiencies/16141113650730447106','8.0: ability tree, Republic names']],
  src:T('madness-sorcerer')});
 
 D.push({id:'lightning', style:'sorcerer', imp:'Lightning', rep:'Telekinetics', role:'dps', dmg:'Burst', diff:2, motif:'bolt',
@@ -47,6 +56,17 @@ D.push({id:'lightning', style:'sorcerer', imp:'Lightning', rep:'Telekinetics', r
  opener:[['Static Barrier','def','pre'],['Affliction','dot','pre'],['Force Speed','gap','off'],['Polarity Shift','buff','off'],['Raidbuff / adrenal','buff','off'],['Lightning Flash','proc'],['Crushing Darkness','dot'],['Thundering Blast','burst'],['Lightning Torrent','channel'],['Shock','burst'],['Lightning Bolt','filler']],
  openerNote:'{Force Speed} before {Polarity Shift} triggers the Gathering Storm implant bonus. {Lightning Flash} first so Stormwatch is up for every tick that follows.',
  priority:[['Thundering Blast','On cooldown, only with {Affliction} or {Crushing Darkness} on the target.'],['Lightning Flash','Keep Stormwatch up.'],['Lightning Torrent','On cooldown; it reapplies {Crushing Darkness} for you.'],['Shock','Immediately after a Torrent for the guaranteed crit.'],['Affliction','Refresh before it drops.'],['Chain Lightning','With the {Lightning Barrage} proc.'],['Lightning Bolt','Filler.']],
+ rot:{intro:'This is a priority list built around {Thundering Blast}. Nothing else is worth delaying it for. We built these blocks from the 8.0 priority list and Vulkk\'s 7.9 ability notes. They are our own examples, not a published sequence.',
+  blocks:[
+   {name:'Thundering Blast is up', when:'{Thundering Blast} is ready and {Affliction} is on the target.', seq:[['Thundering Blast','burst'],['Lightning Torrent','channel'],['Shock','burst'],['Lightning Bolt','filler']],
+    note:'{Lightning Torrent} makes the next {Shock} a sure crit on a target with {Crushing Darkness}, so keep those two together.'},
+   {name:'Lightning Flash is up', when:'{Lightning Flash} is ready and {Thundering Blast} is not.', seq:[['Lightning Flash','burst'],['Crushing Darkness','burst'],['Shock','burst'],['Lightning Bolt','filler']],
+    note:'{Lightning Flash} first. Its proc is what makes {Crushing Darkness} worth casting.'},
+   {name:'Lightning Barrage proc', when:'{Lightning Barrage} lights up {Chain Lightning}.', seq:[['Chain Lightning','aoe'],['Thundering Blast','burst'],['Lightning Bolt','filler']],
+    note:'Use the proc before your next {Thundering Blast}. Without the proc, {Chain Lightning} is for packs only.'},
+   {name:'Refresh', when:'{Affliction} is about to run out, or you have a new target.', seq:[['Affliction','dot'],['Thundering Blast','burst'],['Lightning Bolt','filler']],
+    note:'{Affliction} is what makes {Thundering Blast} a sure crit.'}],
+  rules:['Use {Force Speed} and {Polarity Shift} right before {Thundering Blast}.', 'Put one {Recklessness} charge on {Thundering Blast}.', '{Lightning Bolt} only when everything else is on cooldown.']},
  aoe:['{Chain Lightning} on {Lightning Barrage} procs','{Force Storm} on stacked packs','{Overload} to knock back and finish weak adds'],
  cds:[['Polarity Shift','With Force Speed and your raid buff.'],['Recklessness','On the Thundering Blast / Shock window.'],['Force Barrier','Full immunity for a big hit.']],
  tree:{note:'At each of these levels you choose one of three. Names are this faction\'s own, from Jedipedia\'s 8.0 list. The picks and swaps are the ones marked in TodayinTOR\'s 8.0 PvE tree, which shows only icons, so we matched each icon to its name. The swap reasons are ours.', heads:['Pick this','What it does','Swap to','Leave out'], rows:[
@@ -62,7 +82,7 @@ D.push({id:'lightning', style:'sorcerer', imp:'Lightning', rep:'Telekinetics', r
  stats:'dps380', statNote:'Permanent alacrity from the tree means fewer alacrity pieces: Accuracy 2+5, Alacrity 3+7, Crit 5+2 at 380.',
  gear:{tactical:'Overwhelming Offense (grants Greased Lightning stacks)', implants:'Gathering Storm (green) and Unmatched Haste (red)', relics:'std'},
  tips:['Never cast {Thundering Blast} on a target without {Affliction} or {Crushing Darkness}; it loses its bonus.','Delay {Shock} briefly rather than wasting the Torrent crit buff.','Stormwatch was nerfed hard on launch; the gain now comes from keeping it up with zero effort, not from planning around it.'],
- srcs:[['Jedipedia: Lightning','https://swtor.jedipedia.net/en/combat-proficiencies/16141119726429585436','8.0: ability tree, Empire names'],['Jedipedia: Telekinetics','https://swtor.jedipedia.net/en/combat-proficiencies/16141072921410853289','8.0: ability tree, Republic names']],
+ srcs:[['Vulkk 7.9 Lightning Sorcerer PvE guide','https://vulkk.com/2022/02/18/swtor-7-0-lightning-sorcerer-pve-guide-and-best-builds/','7.9: what each ability is for and when to hold it'],['Jedipedia: Lightning','https://swtor.jedipedia.net/en/combat-proficiencies/16141119726429585436','8.0: ability tree, Empire names'],['Jedipedia: Telekinetics','https://swtor.jedipedia.net/en/combat-proficiencies/16141072921410853289','8.0: ability tree, Republic names']],
  src:T('lightning-sorcerer')});
 
 D.push({id:'corruption', style:'sorcerer', imp:'Corruption', rep:'Seer', role:'heal', dmg:'Healing', diff:2, motif:'heal',
@@ -75,6 +95,17 @@ D.push({id:'corruption', style:'sorcerer', imp:'Corruption', rep:'Seer', role:'h
  opener:[['Static Barrier','def','pre'],['Roaming Mend','hot','pre'],['Resurgence','hot'],['Revivification','aoe'],['Innervate','channel'],['Static Barrier','def'],['Dark Infusion','heal']],
  openerNote:'Shield the tank before the pull and place {Roaming Mend} on them. Drop {Revivification} where the melee will stand.',
  priority:[['Static Barrier','On the tank and anyone about to take a hit.'],['Roaming Mend','Keep it bouncing; with One for All it now reaches 5 players.'],['Revivification','On cooldown on the group.'],['Innervate','Strongest single-target channel; free with {Force Bending}.'],['Resurgence','Instant, cheap, and grants {Force Bending}.'],['Dark Infusion','Big cast heal when someone is low.'],['Consumption / Force Torrent','Force management: trade health for Force, or channel Torrent in quiet moments.']],
+ rot:{intro:'A healer has no fixed rotation. You read the group and pick the block that fits. We built these from the 8.0 priority list and Vulkk\'s 7.9 healing notes. They are our own examples, not a published sequence.',
+  blocks:[
+   {name:'Steady tank damage', when:'The tank is taking normal hits and the group is fine.', seq:[['Static Barrier','burst'],['Resurgence','burst'],['Innervate','channel'],['Dark Infusion','filler']],
+    note:'{Resurgence} gives {Force Bending}, which {Innervate} uses for more crits.'},
+   {name:'Group damage', when:'Several people are hurt and standing together.', seq:[['Roaming Mend','burst'],['Revivification','aoe'],['Resurgence','burst'],['Innervate','channel']],
+    note:'Place {Revivification} where people will stay. Do not recast {Roaming Mend} while the last one is still out.'},
+   {name:'Emergency', when:'One person is dropping fast.', seq:[['Resurgence','burst'],['Recklessness','buff','off'],['Innervate','channel'],['Dark Infusion','filler']],
+    note:'Plan both {Recklessness} charges for the same person: one on {Innervate}, one on {Dark Infusion}.'},
+   {name:'Quiet moment', when:'Nobody needs healing and your Force is low.', seq:[['Roaming Mend','burst'],['Static Barrier','burst'],['Force Torrent','channel']],
+    note:'{Force Torrent} gives back 40 Force and does damage. Cancel it if someone gets hit.'}],
+  rules:['Keep at least 100 Force at all times.', '{Polarity Shift} goes with heavy group damage, before you start casting.', '{Static Barrier} on the tank as often as you can.']},
  aoe:['{Revivification} under the stack','{Roaming Mend} bouncing through the raid','{Static Barrier} spread before raid-wide damage'],
  cds:[['Polarity Shift','Alacrity for heavy healing phases.'],['Recklessness','Crit-heal burst.'],['Unity / Force Barrier','Personal defensives.']],
  tree:{note:'At each of these levels you choose one of three. Names are this faction\'s own, from Jedipedia\'s 8.0 list. The picks and swaps are the ones marked in TodayinTOR\'s 8.0 PvE tree, which shows only icons, so we matched each icon to its name. The swap reasons are ours.', heads:['Pick this','What it does','Swap to','Leave out'], rows:[
@@ -90,7 +121,7 @@ D.push({id:'corruption', style:'sorcerer', imp:'Corruption', rep:'Seer', role:'h
  stats:'heal', statNote:'TodayinTOR 8.0 recommends 110% Accuracy and the 1.3s GCD (about 15.4% Alacrity) for this healer, with the rest in Critical. The classic low-Alacrity setup is 7.54% (1.4s GCD).',
  gear:{tactical:'Metaphysical Mender / Storm\'s Succor (best in slot): damage from {Volt Rush} heals the lowest-health ally within 20m of the enemy', implants:'Unmatched Haste and Gathering Storm', relics:'Relic of Focused Retribution and Relic of Serendipitous Assault'},
  tips:['Watch your Force bar, not just health bars. Running dry mid-fight is the most common Corruption failure.','{Force Torrent} gives Force back. Use it instead of a basic attack when nobody needs healing.','Extrication pulls a teammate out of mechanics; it is a huge tool in operations.'],
- srcs:[['Jedipedia: Corruption','https://swtor.jedipedia.net/en/combat-proficiencies/16141155625587967870','8.0: ability tree, Empire names'],['Jedipedia: Seer','https://swtor.jedipedia.net/en/combat-proficiencies/16141180061145309671','8.0: ability tree, Republic names']],
+ srcs:[['Vulkk 7.9 Corruption Sorcerer PvE guide','https://vulkk.com/2022/07/25/swtor-7-0-corruption-sorcerer-pve-guide-and-best-builds/','7.9: what each ability is for and when to hold it'],['Jedipedia: Corruption','https://swtor.jedipedia.net/en/combat-proficiencies/16141155625587967870','8.0: ability tree, Empire names'],['Jedipedia: Seer','https://swtor.jedipedia.net/en/combat-proficiencies/16141180061145309671','8.0: ability tree, Republic names']],
  src:T('corruption-sorcerer')});
 
 /* ---------------- ASSASSIN / SHADOW ---------------- */
@@ -269,6 +300,17 @@ D.push({id:'vengeance', style:'juggernaut', imp:'Vengeance', rep:'Vigilance', ro
  opener:[['Enrage','resource','pre'],['Force Charge','gap'],['Shatter','dot'],['Raidbuff / adrenal','buff','off'],['Impale','dot'],['Force Scream','dot'],['Vengeful Slam','burst'],['Ravage','channel'],['Vicious Throw','exec'],['Sundering Assault','filler']],
  openerNote:'Three filler blocks follow the opener, chosen by Rage: Build, Spend or Neutral (TodayinTOR 8.0). The key rule is: keep the three DoTs up and press {Vengeful Slam} the moment Bloody Vengeance resets it.',
  priority:[['Vengeful Slam','On cooldown; Bloody Vengeance keeps shortening it.'],['Shatter, Impale, Force Scream','Keep their bleeds/burns ticking.'],['Ravage','On cooldown; with the tactical it refreshes and ticks every DoT.'],['Vicious Throw','Execute window.'],['Sundering Assault / Enrage','When low on Rage.'],['Assault','Filler.']],
+ rot:{intro:'Keep three bleeds on the target, then let {Ravage} and {Vengeful Slam} make them tick. We built these blocks from the 8.0 priority list and Vulkk\'s 7.9 ability notes. They are our own examples, not a published sequence.',
+  blocks:[
+   {name:'Bleed cycle', when:'{Shatter} is off cooldown.', seq:[['Shatter','dot'],['Impale','dot'],['Force Scream','burst'],['Ravage','channel'],['Vengeful Slam','aoe']],
+    note:'{Shatter} resets {Ravage}. With Hemophilic Slash, {Ravage} refreshes and ticks the bleeds, so it comes after all three are on.'},
+   {name:'Before the next Shatter', when:'{Ravage} is ready and {Shatter} is a moment away.', seq:[['Ravage','channel'],['Shatter','dot'],['Impale','dot'],['Force Scream','burst']],
+    note:'Spend {Ravage} first. {Shatter} resets it, so holding it wastes one.'},
+   {name:'Low on Rage', when:'You cannot pay for {Shatter} or {Impale}.', seq:[['Sundering Assault','resource'],['Enrage','buff','off'],['Impale','dot'],['Assault','filler']],
+    note:'Put off {Sundering Assault} as long as you can, then use it the moment you need {Rage}.'},
+   {name:'Low target', when:'Your target is under 30% health.', seq:[['Shatter','dot'],['Impale','dot'],['Vicious Throw','burst'],['Force Scream','burst'],['Ravage','channel']],
+    note:'{Vicious Throw} now competes with your normal attacks. The bleeds still come first.'}],
+  rules:['{Vengeful Slam} is free. Press it whenever Bloody Vengeance brings it back.', 'Do not use {Ravage} with fewer than two bleeds up, unless {Shatter} is next.']},
  aoe:['{Smash} after {Vengeful Slam}','{Sweeping Slash} on packs'],
  cds:[['Enrage','Rage when you need it.'],['Blind to Pain','Self-heal (fuelled by your own bleeds).'],['Saber Ward / Endure Pain','Defensives.']],
  tree:{note:'At each of these levels you choose one of three. Names are this faction\'s own, from Jedipedia\'s 8.0 list. The picks and swaps are the ones marked in TodayinTOR\'s 8.0 PvE tree, which shows only icons, so we matched each icon to its name. The swap reasons are ours. Levels 23 and 39 use generic symbols, so those two rows are our least certain matches.', heads:['Pick this','What it does','Swap to','Leave out'], rows:[
@@ -284,7 +326,7 @@ D.push({id:'vengeance', style:'juggernaut', imp:'Vengeance', rep:'Vigilance', ro
  stats:'dps380', statNote:'Standard line, but this spec uses two Crit implants, so shift a little crit off your armor.',
  gear:{tactical:'Hemophilic Slash (best in slot): {Ravage} refreshes and ticks your bleeds/burns', implants:'Champion\'s Precision (red) and Fearless Victor (red); free-to-play: two crit implants', relics:'std'},
  tips:['Bloody Vengeance only triggers once every 2s, so you cannot "spam" Slam, but you will press it far more than in 7.x.','At full health, Blind to Pain keeps extending from your own bleeds, so press it early in calm phases for value.'],
- srcs:[['Jedipedia: Vengeance','https://swtor.jedipedia.net/en/combat-proficiencies/16141013680978606548','8.0: ability tree, Empire names'],['Jedipedia: Vigilance','https://swtor.jedipedia.net/en/combat-proficiencies/16141151027043665892','8.0: ability tree, Republic names']],
+ srcs:[['Vulkk 7.9 Vengeance Juggernaut PvE guide','https://vulkk.com/2022/02/18/swtor-7-0-vengeance-juggernaut-pve-guide-and-best-builds/','7.9: what each ability is for and when to hold it'],['Jedipedia: Vengeance','https://swtor.jedipedia.net/en/combat-proficiencies/16141013680978606548','8.0: ability tree, Empire names'],['Jedipedia: Vigilance','https://swtor.jedipedia.net/en/combat-proficiencies/16141151027043665892','8.0: ability tree, Republic names']],
  src:T('vengeance-juggernaut')});
 
 D.push({id:'rage', style:'juggernaut', imp:'Rage', rep:'Focus', role:'dps', dmg:'Burst', diff:1, motif:'sabers',
@@ -297,6 +339,13 @@ D.push({id:'rage', style:'juggernaut', imp:'Rage', rep:'Focus', role:'dps', dmg:
  opener:[['Enrage','resource','pre'],['Obliterate','gap'],['Raidbuff / adrenal','buff','off'],['Force Crush','dot'],['Furious Strike','burst'],['Raging Burst','burst'],['Ravage','channel'],['Vicious Throw','exec'],['Smash','aoe']],
  openerNote:'The rotation alternates two blocks, each with its own fillers. Whatever block you are in, put {Furious Strike} right after {Force Crush} to spend Unknowing Rage.',
  priority:[['Keep Domination up','Everything else depends on it.'],['Force Crush','On cooldown; arms Unknowing Rage.'],['Furious Strike','Right after Force Crush for +50%.'],['Obliterate','On cooldown.'],['Raging Burst','With stacks.'],['Ravage','On cooldown.'],['Vicious Throw / Assault','Execute and filler.']],
+ rot:{intro:'Two blocks take turns, and both start with {Raging Burst}. One is powered by {Enrage}, the other by {Force Crush}. The pattern is from Vulkk\'s 7.9 guide; we filled the open slots from the 8.0 priority list. They are our own examples, not a published sequence.',
+  blocks:[
+   {name:'Enrage block', when:'{Raging Burst} and {Enrage} are ready.', seq:[['Raging Burst','burst'],['Enrage','buff','off'],['Furious Strike','burst'],['Obliterate','burst'],['Force Scream','burst'],['Ravage','channel'],['Sundering Assault','resource']],
+    note:'{Enrage} goes before your first {Furious Strike}. {Obliterate} must be in here: it makes the next {Raging Burst} crit.'},
+   {name:'Force Crush block', when:'Straight after the {Enrage} block.', seq:[['Raging Burst','burst'],['Furious Strike','burst'],['Obliterate','burst'],['Force Scream','burst'],['Assault','filler'],['Force Crush','burst']],
+    note:'End on {Force Crush}, right before the next {Raging Burst}. Under 30% health, {Vicious Throw} takes the place of {Assault}.'}],
+  rules:['Never use {Enrage} and {Force Crush} in the same block.', '{Furious Strike} comes first after {Force Crush} if you are not about to press {Raging Burst}: that spends Unknowing Rage.', 'Your adrenal goes right after {Force Crush}.']},
  aoe:['{Smash} / {Raging Burst} are already AoE','{Sweeping Slash} as filler on packs'],
  cds:[['Enrage','Rage.'],['Blind to Pain','Self-heal.'],['Saber Ward / Endure Pain / Invincible','Defensives (Invincible is in the tree).']],
  tree:{note:'At each of these levels you choose one of three. Names are this faction\'s own, from Jedipedia\'s 8.0 list. The picks and swaps are the ones marked in TodayinTOR\'s 8.0 PvE tree, which shows only icons, so we matched each icon to its name. The swap reasons are ours. Levels 23 and 39 use generic symbols, so those two rows are our least certain matches.', heads:['Pick this','What it does','Swap to','Leave out'], rows:[
@@ -312,7 +361,7 @@ D.push({id:'rage', style:'juggernaut', imp:'Rage', rep:'Focus', role:'dps', dmg:
  stats:'dps380', statNote:'Standard line with two Crit implants.',
  gear:{tactical:'Cauterized Coronary (best in slot): {Furious Strike} applies a 3-tick bleed over 9s', implants:'Champion\'s Precision (red) and Fearless Victor (red)', relics:'std'},
  tips:['8.0 gave {Raging Burst} +20% and {Ravage} +30%; Rage is in a strong spot at launch.','Do not waste Unknowing Rage on {Smash} (AoE does not consume it); hit with {Furious Strike}.'],
- srcs:[['Jedipedia: Rage','https://swtor.jedipedia.net/en/combat-proficiencies/16141069905119027386','8.0: ability tree, Empire names'],['Jedipedia: Focus','https://swtor.jedipedia.net/en/combat-proficiencies/16141041828116344571','8.0: ability tree, Republic names']],
+ srcs:[['Vulkk 7.9 Rage Juggernaut PvE guide','https://vulkk.com/2023/04/15/swtor-7-0-rage-juggernaut-pve-guide-and-best-builds/','7.9: what each ability is for and when to hold it'],['Jedipedia: Rage','https://swtor.jedipedia.net/en/combat-proficiencies/16141069905119027386','8.0: ability tree, Empire names'],['Jedipedia: Focus','https://swtor.jedipedia.net/en/combat-proficiencies/16141041828116344571','8.0: ability tree, Republic names']],
  src:T('rage-juggernaut')});
 
 D.push({id:'immortal', style:'juggernaut', imp:'Immortal', rep:'Defense', role:'tank', dmg:'Tank', diff:1, motif:'shield',
@@ -322,9 +371,22 @@ D.push({id:'immortal', style:'juggernaut', imp:'Immortal', rep:'Defense', role:'
  summary:'A shield tank with the most straightforward kit and the best group utility (pulls, guards, AoE taunts). The best first tank for most players.',
  new83:{active:['Blind to Pain','Replaces {Enraged Defense}. 15 charges for up to 20s; each hit you take heals you. Usable while stunned, but not above 80% health. {Retaliation} damage reduces its cooldown by 5s.'],
         passive:['Leviathan\'s Hide','{Crushing Blow} gives {Crushing Defense} per enemy hit: +2.5% damage reduction per stack for 10s, up to 8 stacks (20%).']},
- opener:[['Soresu Form','def','pre'],['Force Charge','gap'],['Smash','aoe'],['Crushing Blow','burst'],['Threatening Scream','taunt','off'],['Backhand','burst'],['Aegis Assault','buff'],['Retaliation','burst'],['Sweeping Slash','aoe']],
- openerNote:'On a pack, open with {Force Charge} into {Smash} and {Crushing Blow} to stack Leviathan\'s Hide on every target. {Threatening Scream} if the DPS are already hitting.',
- priority:[['Crushing Blow','On cooldown; hit as many enemies as possible for Hide stacks.'],['Aegis Assault','Keep its buff up.'],['Backhand','On cooldown.'],['Retaliation','Whenever it lights up; also cuts Blind to Pain cooldown.'],['Smash','On cooldown on packs, for threat.'],['Sundering Assault','Rage when needed.'],['Assault','Filler.']],
+ opener:[['Soresu Form','def','pre'],['Force Charge','gap'],['Aegis Assault','buff'],['Crushing Blow','burst'],['Retaliation','burst','off'],['Enrage','resource','off'],['Force Scream','burst'],['Ravage','channel'],['Smash','aoe'],['Backhand','burst'],['Vicious Slash','filler'],['Aegis Assault','buff'],['Crushing Blow','burst']],
+ openerNote:'{Aegis Assault} comes before {Crushing Blow} because its buff makes {Crushing Blow} hit everything around the target. {Retaliation} only lights up after an attack misses or is defended, so skip it if it is dark. On a pack, go on with {Smash} and {Sweeping Slash}, and add {Threatening Scream} if the DPS are already hitting.',
+ priority:[['Crushing Blow','On cooldown; hit as many enemies as possible for Hide stacks.'],['Aegis Assault','On cooldown, just before {Crushing Blow}. It also builds {Rage}.'],['Force Scream','On cooldown.'],['Vicious Throw','Target under 30% health.'],['Ravage','On cooldown.'],['Backhand','On cooldown, unless you are saving its stun.'],['Smash','On cooldown; first on packs, for threat.'],['Retaliation','Whenever it lights up, on top of your other attacks. It also shortens {Blind to Pain}\'s cooldown.'],['Vicious Slash','Filler while you have {Rage} to spare.'],['Saber Throw / Assault','When you are short of {Rage}.']],
+ rot:{intro:'Tanking here runs on a 12-second beat. {Aegis Assault} and {Crushing Blow} come back together, so start every cycle with that pair and fill the rest by damage. The cycles follow the priority order and cooldowns in Vulkk\'s 7.0 tank guide, checked against the 8.0 ability list. They are our own examples, not a published sequence.',
+  blocks:[
+   {name:'Main cycle', when:'{Aegis Assault} and {Crushing Blow} are back, and {Ravage} is ready.', seq:[['Aegis Assault','burst'],['Crushing Blow','burst'],['Retaliation','buff','off'],['Force Scream','burst'],['Ravage','channel'],['Smash','aoe'],['Vicious Slash','filler']],
+    note:'{Aegis Assault} first, because {Crushing Blow} only hits the enemies around your target while its buff is up. {Retaliation} is off the GCD, so press it together with your next attack.'},
+   {name:'Short cycle', when:'{Aegis Assault} and {Crushing Blow} are back, but {Ravage} is not.', seq:[['Aegis Assault','burst'],['Crushing Blow','burst'],['Retaliation','buff','off'],['Force Scream','burst'],['Backhand','burst'],['Vicious Slash','filler'],['Assault','filler']],
+    note:'Same start. {Backhand} has a long cooldown, so use {Vicious Slash} in its place when it is not ready.'},
+   {name:'Low target', when:'Your target is under 30% health.', seq:[['Aegis Assault','burst'],['Crushing Blow','burst'],['Retaliation','buff','off'],['Force Scream','burst'],['Vicious Throw','burst']],
+    note:'{Vicious Throw} joins the list right after {Force Scream}.'},
+   {name:'Pack', when:'Three or more enemies are on you.', seq:[['Aegis Assault','burst'],['Crushing Blow','burst'],['Force Scream','burst'],['Smash','aoe'],['Sweeping Slash','aoe']],
+    note:'Every enemy {Crushing Blow} hits adds 2.5% damage reduction, up to 20%. Stand so that it reaches as many as it can.'},
+   {name:'Out of Rage', when:'You cannot pay for your next attack and {Aegis Assault} is not ready.', seq:[['Enrage','buff','off'],['Force Scream','burst'],['Saber Throw','resource'],['Assault','filler']],
+    note:'{Enrage} gives 6 {Rage} at once. {Saber Throw} builds 3 and {Assault} 1 in tank stance.'}],
+  rules:['Never delay {Crushing Blow}. If {Aegis Assault} is a second away, wait for it; otherwise press {Crushing Blow}.', 'Press {Retaliation} whenever it lights up. With {Blind to Pain} at level 83, each one also takes 5s off that cooldown.', 'Use {Assault} only when everything else is on cooldown or you are short of {Rage}.', 'Your taunts are not part of this list. Hit the boss with a few hard attacks first, then taunt.']},
  aoe:['{Smash} and {Crushing Blow} into the pack','{Sweeping Slash} filler','{Threatening Scream} AoE taunt to pick up loose adds'],
  cds:[['Blind to Pain','Now usable while stunned; a reactive heal.'],['Invincible','40% damage reduction for 10s. Save it for internal and elemental damage, which your armor and shield do not stop.'],['Saber Ward','+50% defense against melee and ranged attacks, and 25% less Force and tech damage, for 12s.'],['Endure Pain','Temporary health.']],
  tree:{note:'At each of these levels you choose one of three. Names are this faction\'s own, from Jedipedia\'s 8.0 list. The picks and swaps are the ones marked in TodayinTOR\'s 8.0 PvE tree, which shows only icons, so we matched each icon to its name. The swap reasons are ours. Levels 23 and 39 use generic symbols, so those two rows are our least certain matches.', heads:['Pick this','What it does','Swap to','Leave out'], rows:[
@@ -333,14 +395,14 @@ D.push({id:'immortal', style:'juggernaut', imp:'Immortal', rep:'Defense', role:'
    ['39','{Crushing Mark}','{Crushing Blow} hits taunted targets 40% harder.','{Critical Blow}: {Crushing Blow} gets 20% more crit chance and threat, and crits bring it back sooner.','{Crushing Grip}'],
    ['43','{War Machine}','Direct crits bring {Threatening Rage} back sooner. {Threatening Rage} also clears slows and gives 10% more defense for 10s.','None','{Marked For Death}, {Reckoning}'],
    ['51','{Extending Roar}','{Force Scream} reaches 30m, but is weaker past 10m unless you use {Force Push} first.','{Warmonger}: being attacked brings {Force Charge} back sooner. For fights with a lot of running.','{Unyielding}'],
-   ['64','{Hardened Defense}','30% less damage taken while you are stunned.','None','{Payback}, {Field Commander}'],
+   ['64','{Hardened Defense}','60% less damage from area attacks for 15s after {Threatening Scream}.','None','{Payback}, {Field Commander}'],
    ['68','{Saber Reflect}','Sends single-target ranged, Force and tech attacks back at the attacker for a few seconds.','{Mad Dash}: a 20m dash that works while rooted and avoids melee and ranged attacks.','{Intimidating Roar}'],
    ['73','{Through Passion}','{Blind to Pain} comes back 30s sooner.','None','{Crushing Fist}, {Pooled Hatred}'],
    ['83','No choice','You get {Blind to Pain} and {Leviathan\'s Hide} automatically.','None','']]},
  stats:'tank', statNote:'Tanks: Shield, Absorb or Defense tertiary stats. Shield tanks favour Shield and Absorb.',
  gear:{tactical:'Grit Teeth (best in slot). The old Leviathan\'s Hide effect is in the tree now', implants:'Retaliator ({Retaliation} has no cooldown) and Second Wind (heals 20% of your health when an enemy dies); free-to-play: one Alacrity and one Shield implant', relics:'Two tank relics'},
  tips:['On packs, Leviathan\'s Hide can give up to 20% damage reduction, so hit more targets with Crushing Blow.','You have the best "oh no" tool kit of any tank. Do not hoard Invincible.'],
- srcs:[['Jedipedia: Immortal','https://swtor.jedipedia.net/en/combat-proficiencies/16141063526610121970','8.0: ability tree, Empire names'],['Jedipedia: Defense','https://swtor.jedipedia.net/en/combat-proficiencies/16140921310470355353','8.0: ability tree, Republic names']],
+ srcs:[['Vulkk 7.0 Immortal Juggernaut PvE guide','https://vulkk.com/2022/03/02/swtor-7-0-immortal-juggernaut-pve-guide-and-best-builds-by-dongo/','7.0: opener, priority order and cooldowns'],['Jedipedia: Immortal','https://swtor.jedipedia.net/en/combat-proficiencies/16141063526610121970','8.0: ability tree, Empire names'],['Jedipedia: Defense','https://swtor.jedipedia.net/en/combat-proficiencies/16140921310470355353','8.0: ability tree, Republic names']],
  src:T('immortal-juggernaut')});
 
 /* ---------------- MARAUDER / SENTINEL ---------------- */
@@ -355,9 +417,20 @@ D.push({id:'annihilation', style:'marauder', imp:'Annihilation', rep:'Watchman',
  summary:'A dual-wield bleed spec with high sustained damage and some of the best self-healing among DPS. 8.0 gave it big damage buffs and a group-healing Berserk window.',
  new83:{active:['Rabid','Replaces {Frenzy}. 120s cooldown, builds 30 {Fury}. Your next {Berserk} heals group members within 10m for 3% max health whenever you crit with a bleed for 15s.'],
         passive:['Vicious Saber','{Rupture} deals 10% more damage. {Vicious Slash}, {Vicious Throw} and {Dual Saber Throw} refresh the bleed and tick it.']},
- opener:[['Juyo Form','buff','pre'],['Force Charge','gap'],['Battering Assault','resource'],['Rabid','buff','off'],['Raidbuff / adrenal','buff','off'],['Rupture','dot'],['Berserk','buff','off'],['Force Rend','dot'],['Annihilate','burst'],['Dual Saber Throw','burst'],['Vicious Slash','filler']],
- openerNote:'TodayinTOR\'s 8.0 version picks between several openers by Fury stacks. This one assumes you start without stacks and pop {Rabid} for the 30.',
- priority:[['Annihilate','On cooldown (it is reset by bleed crits).'],['Rupture','Keep its bleed up; Vicious Saber helps.'],['Force Rend','Keep it up, and use it during {Berserk}: {Draining Center} makes its first hit four times stronger.'],['Dual Saber Throw','On cooldown; refreshes Rupture.'],['Vicious Throw','Execute; refreshes Rupture.'],['Vicious Slash','Filler that refreshes Rupture.'],['Assault / Battering Assault','Rage.']],
+ opener:[['Juyo Form','buff','pre'],['Force Charge','gap'],['Battering Assault','resource'],['Deadly Saber','dot'],['Rabid','buff','off'],['Raidbuff / adrenal','buff','off'],['Rupture','dot'],['Berserk','buff','off'],['Force Rend','dot'],['Annihilate','burst'],['Dual Saber Throw','burst'],['Vicious Slash','filler']],
+ openerNote:'TodayinTOR\'s 8.0 version picks between several openers by Fury stacks. This one assumes you start without stacks and pop {Rabid} for the 30. {Deadly Saber} sits where Vulkk\'s 7.9 opener has it.',
+ priority:[['Deadly Saber','On cooldown. Your next 3 melee hits each add a bleed.'],['Annihilate','On cooldown. Each use brings the next one back sooner.'],['Rupture','Keep its bleed up; Vicious Saber helps.'],['Force Rend','Keep it up, and use it during {Berserk}: {Draining Center} makes its first hit four times stronger.'],['Dual Saber Throw','On cooldown; refreshes Rupture.'],['Vicious Throw','Execute; refreshes Rupture.'],['Vicious Slash','Filler that refreshes Rupture.'],['Assault / Battering Assault','Rage.']],
+ rot:{intro:'A priority list with one fixed window: {Force Rend} always goes inside {Berserk}. We built these blocks from the 8.0 tooltips and Vulkk\'s 7.9 ability notes. They are our own examples, not a published sequence.',
+  blocks:[
+   {name:'Berserk window', when:'You have 30 {Fury} and {Force Rend} is ready.', seq:[['Berserk','buff','off'],['Force Rend','dot'],['Annihilate','burst'],['Ravage','channel'],['Vicious Slash','filler']],
+    note:'{Draining Center} makes {Force Rend} hit four times harder when it uses a {Berserk} charge.'},
+   {name:'Between windows', when:'{Berserk} is not ready and your bleeds are up.', seq:[['Deadly Saber','dot'],['Annihilate','burst'],['Dual Saber Throw','burst'],['Vicious Slash','filler'],['Vicious Slash','filler']],
+    note:'{Dual Saber Throw} and {Vicious Slash} keep {Rupture} running for you.'},
+   {name:'New target', when:'{Rupture} is not on the target.', seq:[['Battering Assault','resource'],['Deadly Saber','dot'],['Rupture','dot'],['Annihilate','burst'],['Vicious Slash','filler']],
+    note:'After this you should not need {Rupture} again on this target.'},
+   {name:'Low target', when:'Your target is under 30% health.', seq:[['Vicious Throw','burst'],['Annihilate','burst'],['Vicious Slash','filler'],['Vicious Throw','burst']],
+    note:'{Vicious Throw} on cooldown. It refreshes {Rupture} too.'}],
+  rules:['{Battering Assault} only at 4 {Rage} or less.', '{Vicious Slash} is your main filler.', '{Rabid} gives 30 {Fury} at once. Use it when {Force Rend} is back and {Berserk} is not.']},
  aoe:['{Smash} and {Sweeping Slash}','Spread {Force Rend} on tougher adds'],
  cds:[['Rabid → Berserk','Burst and group heal; do not waste it.'],['Cloak of Pain / Saber Ward','Defensives.'],['Undying Rage','Cannot die for a few seconds.'],['Force Camouflage','Drop threat.']],
  tree:{note:'At each of these levels you choose one of three. Names are this faction\'s own, from Jedipedia\'s 8.0 list. The picks and swaps are the ones marked in TodayinTOR\'s 8.0 PvE tree, which shows only icons, so we matched each icon to its name. The swap reasons are ours. The picks at levels 23, 39 and 43 also match Vulkk\'s 7.9 guide.', heads:['Pick this','What it does','Swap to','Leave out'], rows:[
@@ -373,7 +446,7 @@ D.push({id:'annihilation', style:'marauder', imp:'Annihilation', rep:'Watchman',
  stats:'dps380', statNote:'Standard 380 DPS line.',
  gear:{tactical:'Overwhelming Offense (best in slot)', implants:'Dispatcher (green) and Berserker\'s Call (red)', relics:'std'},
  tips:['The Rabid heal is strong enough that you should tell your healers it is coming.','8.0 boosted {Rupture} +15%, {Deadly Saber} +15% and {Ravage} +30%; Annihilation hits much harder at launch.'],
- srcs:[['Jedipedia: Annihilation','https://swtor.jedipedia.net/en/combat-proficiencies/16141039275041614180','8.0: ability tree, Empire names'],['Jedipedia: Watchman','https://swtor.jedipedia.net/en/combat-proficiencies/16141108394786855162','8.0: ability tree, Republic names'],['Vulkk 7.9 Watchman Sentinel PvE guide','https://vulkk.com/2022/05/10/swtor-7-0-watchman-sentinel-pve-guide-and-best-builds/','7.9: reasons for the tree picks']],
+ srcs:[['Vulkk 7.9 Annihilation Marauder PvE guide','https://vulkk.com/2022/05/08/swtor-7-0-annihilation-marauder-pve-guide-and-best-builds/','7.9: what each ability is for and when to hold it'],['Jedipedia: Annihilation','https://swtor.jedipedia.net/en/combat-proficiencies/16141039275041614180','8.0: ability tree, Empire names'],['Jedipedia: Watchman','https://swtor.jedipedia.net/en/combat-proficiencies/16141108394786855162','8.0: ability tree, Republic names'],['Vulkk 7.9 Watchman Sentinel PvE guide','https://vulkk.com/2022/05/10/swtor-7-0-watchman-sentinel-pve-guide-and-best-builds/','7.9: reasons for the tree picks']],
  src:T('annihilation-marauder')});
 
 D.push({id:'carnage', style:'marauder', imp:'Carnage', rep:'Combat', role:'dps', dmg:'Burst', diff:3, motif:'sabers',

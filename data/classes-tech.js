@@ -342,8 +342,19 @@ D.push({id:'arsenal', style:'mercenary', imp:'Arsenal', rep:'Gunnery', role:'dps
  opener:[['Tracer Missile','filler','pre'],['Raidbuff / adrenal','buff','off'],['Priming Shot','dot'],['Tracer Missile','filler'],['Heatseeker Missiles','burst'],['Tracer Missile','filler'],['Blazing Bolts','burst'],['Explosive Ventilation','vent','off'],['Rail Shot','burst'],['Unload','channel']],
  openerNote:'Make sure your raid buff and adrenal are off cooldown before you start. {Rail Shot} only at 5 stacks of {Tracer Lock}.',
  priority:[['Rail Shot','Only at 5 {Tracer Lock} stacks.'],['Priming Shot','Keep its burn up (Burning Shot).'],['Heatseeker Missiles','On cooldown.'],['Blazing Bolts','On cooldown; builds Burning Bright stacks.'],['Unload','On cooldown.'],['Tracer Missile','Filler, when Heat is under 25 or during Explosive Ventilation.'],['Rapid Shots','Heat-free filler when running hot.']],
+ rot:{intro:'A priority list. Keep the burn from {Priming Shot} up, build {Tracer Lock} with {Tracer Missile}, and spend it on {Rail Shot}. We built these blocks from the 8.0 priority list and Vulkk\'s 7.9 ability notes. They are our own examples, not a published sequence.',
+  blocks:[
+   {name:'Burn missing', when:'The burn from {Priming Shot} has run out.', seq:[['Priming Shot','dot'],['Heatseeker Missiles','burst'],['Blazing Bolts','channel'],['Tracer Missile','filler']],
+    note:'{Heatseeker Missiles}, {Blazing Bolts} and {Tracer Missile} all tick the burn, so put it up first.'},
+   {name:'Build and spend', when:'You have no {Tracer Lock} stacks.', seq:[['Tracer Missile','filler'],['Tracer Missile','filler'],['Tracer Missile','filler'],['Rail Shot','burst']],
+    note:'Each {Tracer Missile} gives 2 stacks. {Rail Shot} wants 5.'},
+   {name:'Everything ready', when:'You have 5 {Tracer Lock} and your big attacks are back.', seq:[['Rail Shot','burst'],['Heatseeker Missiles','burst'],['Blazing Bolts','channel'],['Unload','channel']],
+    note:'{Rail Shot} goes before {Heatseeker Missiles}. Otherwise your next {Tracer Missile} wastes its stacks.'},
+   {name:'Running hot', when:'Your Heat is over about 45.', seq:[['Rapid Shots','filler'],['Rapid Shots','filler'],['Tracer Missile','filler']],
+    note:'{Rapid Shots} until you are down to about 30, then go on.'}],
+  rules:['Never fire {Rail Shot} under 5 stacks.', '{Supercharged Gas} on cooldown, unless a burst phase is close.', '{Explosive Ventilation} right before a big channel.']},
  aoe:['{Sweeping Blasters} and {Death from Above}','{Triple Trace} (tree, level 23) fires {Tracer Missile} at 2 more enemies'],
- cds:[['Explosive Ventilation','Free Heat and supercharge.'],['Thermal Sensor Override','Free ability.'],['Energy Shield / Kolto Overload / Responsive Safeguards','Defensives.']],
+ cds:[['Explosive Ventilation','Free Heat and supercharge.'],['Power Surge','Makes your next cast instant. Good on the move.'],['Energy Shield / Kolto Overload / Responsive Safeguards','Defensives.']],
  tree:{note:'At each of these levels you choose one of three. Names are this faction\'s own, from Jedipedia\'s 8.0 list. The picks and swaps are the ones marked in TodayinTOR\'s 8.0 PvE tree, which shows only icons, so we matched each icon to its name. The swap reasons are ours.', heads:['Pick this','What it does','Swap to','Leave out'], rows:[
    ['23','{Proficient Tracing}','{Tracer Missile} casts 0.2s faster and costs 2 less {Heat}.','None','{Triple Trace} (fires {Tracer Missile} at 2 more enemies), {Signature Shot}'],
    ['27','{Power Barrier}','{Power Shot} and {Rapid Scan} each give 2% less damage taken, up to 3 times.','None','{Sticky Dart}, {Advanced Terminator Droid}'],
@@ -357,7 +368,7 @@ D.push({id:'arsenal', style:'mercenary', imp:'Arsenal', rep:'Gunnery', role:'dps
  stats:'dps380', statNote:'Standard 380 DPS line.',
  gear:{tactical:'Burning Bright (best in slot): {Blazing Bolts} builds stacks that add +25% each to {Priming Shot}, up to +100%', implants:'Concentrated Fire (red) and Overcharged Cells (green)', relics:'std'},
  tips:['8.0 buffed {Heatseeker Missiles} +30%, {Priming Shot} +15% and {Blazing Bolts} +10%.','{High Velocity Supercharged Gas} now gives 1.5% alacrity and 1.5% crit damage per stack (it was 1% alacrity).','Gyroscopic Stabilizers is not worth taking now (Vulkk 8.0 analysis).'],
- srcs:[['Jedipedia: Arsenal','https://swtor.jedipedia.net/en/combat-proficiencies/16141082582078509455','8.0: ability tree, Empire names'],['Jedipedia: Gunnery','https://swtor.jedipedia.net/en/combat-proficiencies/16141104167413964567','8.0: ability tree, Republic names']],
+ srcs:[['Vulkk 7.9 Arsenal Mercenary guide','https://vulkk.com/2022/02/20/swtor-7-0-arsenal-mercenary-pve-guide-and-best-builds/','7.9: what each ability is for and when to hold it'],['Jedipedia: Arsenal','https://swtor.jedipedia.net/en/combat-proficiencies/16141082582078509455','8.0: ability tree, Empire names'],['Jedipedia: Gunnery','https://swtor.jedipedia.net/en/combat-proficiencies/16141104167413964567','8.0: ability tree, Republic names']],
  src:T('arsenal-mercenary')});
 
 D.push({id:'io', style:'mercenary', imp:'Innovative Ordnance', rep:'Assault Specialist', role:'dps', dmg:'Damage over time', diff:2, motif:'flame',
@@ -370,6 +381,15 @@ D.push({id:'io', style:'mercenary', imp:'Innovative Ordnance', rep:'Assault Spec
  opener:[['Incendiary Missile','dot','pre'],['Raidbuff / adrenal','buff','off'],['Serrated Shot','dot'],['Thermal Detonator','burst'],['Mag Shot','burst'],['Supercharged Gas','buff','off'],['Missile Blast','burst'],['Mag Shot','burst'],['Explosive Ventilation','vent','off'],['Power Shot','filler']],
  openerNote:'Have raid buff and adrenal ready before you start. Stay 26 to 30m from the target for the full rotation.',
  priority:[['Keep Incendiary Missile and Serrated Shot up','Continuous Fire refreshes them from your AoE.'],['Mag Shot','On cooldown.'],['Thermal Detonator','On cooldown.'],['Supercharged Gas','At 10 stacks; Energizer doubles its duration.'],['Missile Blast','When available.'],['Power Shot','Filler.'],['Rapid Shots','When Heat is high.']],
+ rot:{intro:'Ten slots that repeat: put up both DoTs, fill, then {Thermal Detonator} and two {Mag Shot}s. The order is from Vulkk\'s 7.9 guide, for its Energized Charges build. With Continuous Fire on packs, {Sweeping Blasters} refreshes the DoTs instead.',
+  blocks:[
+   {name:'DoT half', when:'{Incendiary Missile} and {Serrated Shot} are about to run out.', seq:[['Incendiary Missile','dot'],['Serrated Shot','dot'],['Power Shot','filler'],['Missile Blast','burst'],['Rapid Shots','filler']],
+    note:'The last three are filler slots. Use {Missile Blast} only when its proc is up, and {Rapid Shots} when Heat is high.'},
+   {name:'Detonator half', when:'{Thermal Detonator} is ready. Comes straight after the DoT half.', seq:[['Thermal Detonator','burst'],['Mag Shot','burst'],['Power Shot','filler'],['Mag Shot','burst']],
+    note:'The first {Mag Shot} makes {Power Shot} instant, and that {Power Shot} gives you the second {Mag Shot}.'},
+   {name:'Detonator half with supercharge', when:'{Thermal Detonator} is ready and you have 10 Supercharge stacks.', seq:[['Supercharged Gas','buff','off'],['Thermal Detonator','burst'],['Mag Shot','burst'],['Power Shot','filler'],['Mag Shot','burst']],
+    note:'{Supercharged Gas} first, with {Incendiary Missile} already on the target.'}],
+  rules:['Both DoTs stay up the whole fight.', 'Use {Supercharged Gas} as soon as you have 10 stacks.', '{Explosive Ventilation} before an expensive attack, when you are at about 65 Heat or more.']},
  aoe:['{Sweeping Blasters} refreshes and ticks both DoTs with Continuous Fire','{Death from Above}'],
  cds:[['Explosive Ventilation','Free Heat and supercharge.'],['Energy Shield / Kolto Overload','Defensives.']],
  tree:{note:'At each of these levels you choose one of three. Names are this faction\'s own, from Jedipedia\'s 8.0 list. The picks and swaps are the ones marked in TodayinTOR\'s 8.0 PvE tree, which shows only icons, so we matched each icon to its name. The swap reasons are ours. We read this spec from the Republic image, because there is no separate Empire one.', heads:['Pick this','What it does','Swap to','Leave out'], rows:[
@@ -385,7 +405,7 @@ D.push({id:'io', style:'mercenary', imp:'Innovative Ordnance', rep:'Assault Spec
  stats:'dps380', statNote:'Stays at 1.4s GCD: Accuracy 2+5, Alacrity 2+3, Crit 6+6 at 380.',
  gear:{tactical:'Continuous Fire: {Sweeping Blasters} refreshes and ticks {Serrated Shot} and {Incendiary Missile}, once per 2.5s. Overwhelming Offense is the other strong pick.', implants:'Concentrated Fire (red) and Overcharged Cells (green)', relics:'std'},
  tips:['Energizer doubles your supercharge window; plan big hits inside it.','Explosive Ventilation also gives you the {Supercharged Gas} effect for the 6s it vents.'],
- srcs:[['Jedipedia: Innovative Ordnance','https://swtor.jedipedia.net/en/combat-proficiencies/16141036445529738982','8.0: ability tree, Empire names'],['Jedipedia: Assault Specialist','https://swtor.jedipedia.net/en/combat-proficiencies/16140973268007679576','8.0: ability tree, Republic names']],
+ srcs:[['Vulkk 7.9 Innovative Ordnance Mercenary guide','https://vulkk.com/2022/02/21/swtor-7-0-innovative-ordnance-mercenary-pve-guide-and-best-builds/','7.9: what each ability is for and when to hold it'],['Jedipedia: Innovative Ordnance','https://swtor.jedipedia.net/en/combat-proficiencies/16141036445529738982','8.0: ability tree, Empire names'],['Jedipedia: Assault Specialist','https://swtor.jedipedia.net/en/combat-proficiencies/16140973268007679576','8.0: ability tree, Republic names']],
  src:T('innovative-ordnance-mercenary')});
 
 D.push({id:'bodyguard', style:'mercenary', imp:'Bodyguard', rep:'Combat Medic', role:'heal', dmg:'Healing', diff:1, motif:'heal',
@@ -398,6 +418,17 @@ D.push({id:'bodyguard', style:'mercenary', imp:'Bodyguard', rep:'Combat Medic', 
  opener:[['Kolto Shell','def','pre'],['Kolto Missile','aoe','pre'],['Healing Scan','heal'],['Emergency Scan','heal'],['Rapid Scan','heal'],['Progressive Scan','channel']],
  openerNote:'Kolto Shell on the tank before the pull; {Kolto Missile} as damage starts.',
  priority:[['Kolto Shell','Keep it on the tank.'],['Healing Scan','On cooldown; now castable while moving.'],['Emergency Scan','On a target in danger.'],['Kolto Missile','Group AoE.'],['Progressive Scan','Channelled group heal.'],['Rapid Scan','Cast heal on Supercharged procs.'],['Kolto Shot','Heat-free filler.']],
+ rot:{intro:'A healer has no fixed rotation. You read the group and pick the block that fits. The order comes from Vulkk\'s 6.0 healing guide and the 8.0 priority list. It is an old guide, so trust the 8.0 tooltips where they differ. They are our own examples, not a published sequence.',
+  blocks:[
+   {name:'Steady tank damage', when:'The tank is taking normal hits and the group is fine.', seq:[['Kolto Shell','burst'],['Emergency Scan','burst'],['Healing Scan','burst'],['Kolto Shot','filler']],
+    note:'{Emergency Scan} into {Healing Scan} is your standard pair. A {Kolto Shot} every 2 or 3 heals keeps Heat down.'},
+   {name:'Group damage', when:'Several people are hurt and standing together.', seq:[['Supercharged Gas','buff','off'],['Kolto Missile','aoe'],['Progressive Scan','channel'],['Healing Scan','burst']],
+    note:'{Kolto Missile} first. {Progressive Scan} is best with 2 to 4 people hurt.'},
+   {name:'Emergency', when:'One person is dropping fast.', seq:[['Emergency Scan','burst'],['Healing Scan','burst'],['Rapid Scan','filler']],
+    note:'Instant first, then the fast cast, then the slow one. Cancel a channel for this.'},
+   {name:'Running hot', when:'Your Heat is over 40 and nobody is in danger.', seq:[['Kolto Shot','filler'],['Kolto Shot','filler'],['Rapid Scan','filler']],
+    note:'{Kolto Shot} costs no Heat and still heals.'}],
+  rules:['Stay between 0 and 40 Heat as much as you can.', 'Use {Supercharged Gas} freely. It comes back quickly.', 'Put {Kolto Shell} on the tank before the pull and keep it there.']},
  aoe:['{Kolto Missile} under the group','{Progressive Scan} on stacked players'],
  cds:[['Explosive Ventilation','Free Heat and a supercharge window.'],['Supercharged Gas','Healing burst.'],['Energy Shield / Kolto Overload','Defensives.']],
  tree:{note:'At each of these levels you choose one of three. Names are this faction\'s own, from Jedipedia\'s 8.0 list. The picks and swaps are the ones marked in TodayinTOR\'s 8.0 PvE tree, which shows only icons, so we matched each icon to its name. The swap reasons are ours. Level 23 is our least certain match.', heads:['Pick this','What it does','Swap to','Leave out'], rows:[
@@ -413,7 +444,7 @@ D.push({id:'bodyguard', style:'mercenary', imp:'Bodyguard', rep:'Combat Medic', 
  stats:'heal', statNote:'TodayinTOR 8.0 recommends 110% Accuracy and the 1.3s GCD (about 15.4% Alacrity) for this healer, with the rest in Critical. The classic low-Alacrity setup is 7.54% (1.4s GCD).',
  gear:{tactical:'SC-4 Treatment Scanner (main PvE pick), Kolto Vapors for 16-player groups', implants:'Concentrated Fire (red) and Overcharged Cells (green)', relics:'Relic of Focused Retribution and Relic of Serendipitous Assault'},
  tips:['Running Restoration makes Bodyguard far more mobile than before; keep casting while you dodge.','Watch Heat; Kolto Shot is free and still heals.'],
- srcs:[['Jedipedia: Bodyguard','https://swtor.jedipedia.net/en/combat-proficiencies/16140967074272174535','8.0: ability tree, Empire names'],['Jedipedia: Combat Medic','https://swtor.jedipedia.net/en/combat-proficiencies/16140982929296051420','8.0: ability tree, Republic names']],
+ srcs:[['Vulkk 6.0 Bodyguard Mercenary PvE guide','https://vulkk.com/2020/05/22/swtor-6-0-bodyguard-mercenary-pve-guide-by-otio/','6.0: healing priorities and Heat rules'],['Jedipedia: Bodyguard','https://swtor.jedipedia.net/en/combat-proficiencies/16140967074272174535','8.0: ability tree, Empire names'],['Jedipedia: Combat Medic','https://swtor.jedipedia.net/en/combat-proficiencies/16140982929296051420','8.0: ability tree, Republic names']],
  src:T('bodyguard-mercenary')});
 
 /* ---------------- POWERTECH / VANGUARD ---------------- */

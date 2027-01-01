@@ -11,7 +11,7 @@ Plain static site: no build step. Open `index.html` in a browser, or serve the f
 - `data/*.js`: content, as window globals
   - `classes-*.js`: combat styles (`S`, with an Imperial→Republic name map) and disciplines (`D`)
   - `keybinds.js`: per-spec keybind maps for the owner's layout
-  - `trainer.js`: drills for the keybind trainer (`js/trainer.js`, page `#trainer-<spec>-<imp|rep>`)
+  - `trainer.js`: drills for the keybind trainer, all 24 specs; openers and rotation blocks come from the spec entries (`js/trainer.js`, page `#trainer-<spec>-<imp|rep>`)
   - `core.js`, `news.js`: shared helpers and the news feed
   - `flashpoints.js`, `operations.js`, `guides.js`, `ventures.js`: Flashpoints, Operations, guides, ventures
 

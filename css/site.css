@@ -220,5 +220,6 @@ li .kbtag,.ladder .kbtag{margin:0 0 0 6px;vertical-align:1px}
 .trpads{display:grid;gap:12px 32px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.trpads{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
 .trpads h2{font-size:18px;margin:0 0 8px}.trmx{margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .trainer button.key{font:inherit;color:var(--ink);text-align:left;cursor:pointer}.trainer button.key:disabled{cursor:default;opacity:.55}.trainer button.key:hover:enabled{background:var(--panel2)}.trainer .key.want{border-color:var(--c1);box-shadow:0 0 0 2px var(--c1);background:var(--panel2)}
+.trspec{display:inline-flex;gap:10px;align-items:center;margin:4px 0 14px;max-width:100%}.trspec select{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;max-width:100%;min-width:0}.trprompt .trwhy b{font:inherit;font-weight:600}.trhint ol+.trlead{display:block;margin-top:14px}.trsit{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
 .trainer details{margin-top:16px}
 .btn.trlink{background:color-mix(in srgb,var(--c1) 20%,var(--panel));color:var(--ink);border:1px solid var(--c1)}.btn.trlink:hover{color:#fff}
