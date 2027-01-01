@@ -42,6 +42,9 @@ window.TRAINER = (() => {
     const label = key => { const a = keyAbility(key); return a ? name(a) : a === null ? '' : binds[key]?.ab || ''; };
     const steps = list => list.map(([n, why, kind]) => ({n: own(n), why, kind})).filter(s => s.n);
     const msg = (t, c = '') => { const m = $('#trmsg'); m.className = 'trmsg ' + c; m.innerHTML = t; };
+    /* The prompt has already moved on when this shows, so it always says which press it is about. With full help the reason sits under the current prompt instead. */
+    const right = (n, why) => msg(`<b>Last press, ${esc(name(n))}:</b> ${opts.help === 'show' ? 'right.' : txt(why)}`, 'ok last');
+    const reason = why => opts.help === 'show' && why ? `<p class="trwhy">${txt(why)}</p>` : '';
     const kbd = k => `<kbd>${esc(k || 'no key')}</kbd>`;
 
     function pad() {
@@ -71,13 +74,13 @@ window.TRAINER = (() => {
     /* ---------- fixed sequences: opener and emergency absorb ---------- */
     function sequence(list, o = {}) {
       let i = 0, shieldEnd = 0;
-      const show = () => { const s = list[i]; $('#trprompt').innerHTML = ask(s.n, `Step ${i + 1} of ${list.length}`); chain(i); pad(); };
+      const show = () => { const s = list[i]; $('#trprompt').innerHTML = ask(s.n, `Step ${i + 1} of ${list.length}`) + reason(s.why); chain(i); pad(); };
       run = {hit: 0, miss: 0, want: () => list[i].n, press(n) {
         const s = list[i];
         if (n !== s.n) return miss(opts.help === 'none' ? `Not ${esc(name(n))}. Try again.` : `That was ${esc(name(n))}. You want ${esc(name(s.n))} on ${kbd(slotOf(s.n))}.`);
         const left = shieldEnd - performance.now();
         if (o.hold === i && left > 0) return miss(`Too early. The 3s shield still has ${(left / 1000).toFixed(1)}s, so the two absorbs overlap. Wait for it.`);
-        hit(); msg(txt(s.why), 'ok');
+        hit(); right(n, s.why);
         if (o.hold && i === 0) { const ms = 3000; shieldEnd = performance.now() + ms; $('#trstate').innerHTML = `<div class="trshield"><span>3s absorb shield</span><i style="animation:trbar ${ms}ms linear forwards"></i></div>`; }
         if (++i >= list.length) return finish(txt(o.done || '') + ' ');
         show();
@@ -89,10 +92,10 @@ window.TRAINER = (() => {
     function calls() {
       const all = T.calls.filter(c => own(c[1]) && opts.level >= (c[3] || 0)), list = all.map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 10);
       let i = 0; const cur = () => own(list[i][1]);
-      const show = () => { $('#trprompt').innerHTML = `<b class="trcall">${txt(list[i][0])}</b><span>${i + 1} of ${list.length}${opts.help === 'none' ? '' : ` · ${esc(name(cur()))}`}${opts.help === 'show' ? ` · ${kbd(slotOf(cur()))}` : ''}</span>`; pad(); };
+      const show = () => { $('#trprompt').innerHTML = `<b class="trcall">${txt(list[i][0])}</b><span>${i + 1} of ${list.length}${opts.help === 'none' ? '' : ` · ${esc(name(cur()))}`}${opts.help === 'show' ? ` · ${kbd(slotOf(cur()))}` : ''}</span>${reason(list[i][2])}`; pad(); };
       run = {hit: 0, miss: 0, want: cur, press(n) {
         if (n !== cur()) return miss(`Not ${esc(name(n))}.${opts.help === 'none' ? ' Try again.' : ` Use ${esc(name(cur()))}.`}`);
-        hit(); msg(`${esc(name(n))}: ${txt(list[i][2])}`, 'ok'); if (++i >= list.length) return finish(); show();
+        hit(); right(n, list[i][2]); if (++i >= list.length) return finish(); show();
       }};
       show();
     }
@@ -132,10 +135,10 @@ window.TRAINER = (() => {
         s.n++; pass(sec);
       };
       const show = () => {
-        const w = best()[0], track = [PD, FT, 'Rocket Punch', 'Rail Shot', own('Shatter Slug')].filter(Boolean);
+        const [w, why] = best(), track = [PD, FT, 'Rocket Punch', 'Rail Shot', own('Shatter Slug')].filter(Boolean);
         $('#trstate').innerHTML = `<div class="trres"><span>${esc(name('Heat Screen'))}: <b>${s.scr}</b>${PD ? '' : ' (from level 35)'}</span><span>Energy: <b>${Math.round(s.cells)}%</b></span><span>Absorb buff: <b>${s.absorb > 0 ? s.absorb.toFixed(1) + 's' : 'off'}</b></span><span>Targets: <b>${s.adds > 0 ? '3' : '1'}</b></span>${s.free ? `<span>Free ${esc(name('Flame Burst'))}: <b>${s.free}</b></span>` : ''}${PHO ? `<span>Missiles: <b>${s.miss}</b></span>` : ''}</div>
          <div class="trcds">${track.map(n => `<span class="${cd(n) > 0 ? '' : n === PD && s.scr < 3 ? '' : 'up'}">${esc(name(n))} <b>${cd(n) > 0 ? Math.ceil(cd(n)) + 's' : n === PD && s.scr < 3 ? 'needs 3' : n === FT && s.proc ? 'proc' : 'ready'}</b></span>`).join('')}</div>`;
-        $('#trprompt').innerHTML = ask(w, `${s.n + 1} of ${total}`); chain(Math.max(0, rotList().findIndex(x => x.n === w && (w !== FT || !!x.proc === s.proc)))); pad();
+        $('#trprompt').innerHTML = ask(w, `${s.n + 1} of ${total}`) + reason(why); chain(Math.max(0, rotList().findIndex(x => x.n === w && (w !== FT || !!x.proc === s.proc)))); pad();
       };
       if (own('Rising Phoenix')) s.free = 2;
       run = {hit: 0, miss: 0, want: () => best()[0], press(n) {
@@ -146,7 +149,7 @@ window.TRAINER = (() => {
           s.miss--; s.shot = true; if (big) { screen(); if (PD) s.cd[PD] = Math.max(0, cd(PD) - 3.5); } msg(big ? txt('Missile away: one {Heat Screen} charge, and {Payday} comes back 3.5s sooner.') : 'Missile away.', 'ok'); return show();
         }
         if (n !== w) return miss(opts.help === 'none' ? `Not ${esc(name(n))}. Look at what is ready.` : `${esc(name(w))} comes first. ${txt(why)}`);
-        hit(); msg(`${esc(name(n))}: ${txt(why)}`, 'ok'); use(n); if (s.n >= total) return finish(); show();
+        hit(); right(n, why); use(n); if (s.n >= total) return finish(); show();
       }};
       show();
     }
