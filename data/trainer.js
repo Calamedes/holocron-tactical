@@ -181,7 +181,7 @@ window.TRAIN_WHY = {
     marksmanship: {order:[0,1], why:{'Crouch':'Get into cover before the pull.','Corrosive Dart':'Damage over time. Put it on once, early.'}, calls:C.sniper},
     engineering: {order:[0,1], why:{'Crouch':'Get into cover before the pull.','Interrogation Probe':'{EMP Discharge} needs it on the target.','Snipe':'Filler.'}, calls:C.sniper},
     virulence: {why:{'Crouch':'Get into cover before the pull.'}, calls:C.sniper},
-    concealment: {why:{'Stealth':'Before the pull.'}, calls:C.operative},
+    concealment: {order:[1,2], why:{'Stealth':'Before the pull.'}, calls:C.operative},
     lethality: {why:{'Stealth':'Before the pull.','Cloaking Screen':'{Lethal Strike} hits harder from stealth. Only do this in a group.'}, calls:C.operative},
     arsenal: {calls:[...C.mercenary, ...FLARE]},
     io: {order:[0,3,1,2], why:{'Unload':'Brings {Mag Shot} straight back.'}, calls:[...C.mercenary, ...FLARE]},
