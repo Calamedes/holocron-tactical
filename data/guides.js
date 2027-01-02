@@ -120,7 +120,10 @@ GUIDES['new-healer'] = {title:'New Healer Guide', kicker:'Keeping everyone stand
 <ol class="steps"><li><b>Move your group frames</b> to the center bottom of the screen, near your character, so your eyes don't travel.</li>
 <li><b>Show debuffs on frames</b> so you see cleansable effects.</li>
 <li><b>Bind your cleanse</b> to an easy key. Many boss mechanics are a cleansable DoT.</li>
-<li><b>Set up mouseover or focus-target healing</b> if you like; click-healing on frames is fine too.</li></ol>
+<li><b>Click a health bar, then press the heal.</b> That is how healing works in this game: we found no mouseover casting in its settings. To heal the tank without losing your target, set the tank as your focus target and bind the focus target modifier in the keybind settings.</li></ol>
+<h2>Practise before you queue</h2>
+<p>The trainer has a practice group for each healer. Start with <b>Who needs what</b>, then the <b>Practice group</b> on Gentle.</p>
+<ul><li><a href="#trainer-medicine-rep-who">Sawbones Scoundrel</a> / <a href="#trainer-medicine-imp-who">Medicine Operative</a></li><li><a href="#trainer-corruption-rep-who">Seer Sage</a> / <a href="#trainer-corruption-imp-who">Corruption Sorcerer</a></li><li><a href="#trainer-bodyguard-rep-who">Combat Medic Commando</a> / <a href="#trainer-bodyguard-imp-who">Bodyguard Mercenary</a></li></ul>
 <h2>Healing patterns</h2>
 <div class="cols"><div><h3>Steady (most of the fight)</h3><p>Keep HoTs and shields rolling on the tank, top people off with efficient heals, and throw in damage abilities when everyone is healthy.</p></div>
 <div><h3>Burst (raid-wide hits)</h3><p>Pre-shield and pre-HoT before predictable damage. Use your AoE heal and burst cooldown, then switch back to efficient heals.</p></div></div>

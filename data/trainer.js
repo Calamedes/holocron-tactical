@@ -150,6 +150,7 @@ window.TRAIN_WHY = {
       calls:[...C.sorcerer, ...CLOAKS,
         ['The tank has no shield and the next hit is theirs.', 'Static Barrier', 'Shield the tank as often as you can.'],
         ['The whole group is hurt and stands in one place.', 'Revivification', 'Heals everyone who stays in the circle.'],
+        ['A harmful Force effect is ticking on the tank. Nobody is low.', 'Expunge', 'Your cleanse. It removes Force, mental and physical effects.'],
         ['Light damage is ticking on five people who are spread out.', 'Roaming Mend', 'It bounces to up to 5 people.'],
         ['Group damage starts in 3 seconds and will last a while.', 'Polarity Shift', 'Faster casts, and nobody can interrupt you.']].filter(c => c[0] !== C.sorcerer[1][0])},
     medicine: {
@@ -162,6 +163,7 @@ window.TRAIN_WHY = {
       why:{'Kolto Missile':'Put it where the group will stand. It leaves a healing pool.'},
       calls:[...C.mercenary,
         ['{Kolto Shell} has run out on the tank. Nobody is in danger.', 'Kolto Shell', 'Put it back. It heals them each time they are hit.'],
+        ['A harmful tech effect is ticking on the tank. Nobody is low.', 'Cure', 'Your cleanse. It removes tech and physical effects.'],
         ['One ally is about to die.', 'Emergency Scan', 'Instant heal. It also makes your next {Healing Scan} instant.'],
         ['The whole group is hurt and stands in one place.', 'Kolto Missile', 'Heals up to 8 people and leaves a healing pool.'],
         ['You have 10 Supercharge stacks and a long burst of healing ahead.', 'Supercharged Gas', 'More healing, less Heat, and {Healing Scan} has no cooldown while it runs.']]},
