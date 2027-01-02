@@ -148,7 +148,7 @@ function spec(id, fac) {
   const glance = [['New active', esc(t(d.new83.active[0]))], ['New passive', esc(t(d.new83.passive[0]))], ['Tactical', f(brief(d.gear.tactical))], ['Implants', f(brief(d.gear.implants).replace(/ and (?=[A-Z])(?!Loaded)/, ' + '))],
     d.role === 'tank' ? ['Stats', d.glanceStats || 'Shield, Absorb, Defense'] : ['Stats', `110% Accuracy, ${gcd(d)} GCD, then Critical`], d.role === 'dps' && d.exPct !== 0 ? ['Execute', `Under ${d.exPct || 30}% health`] : null].filter(Boolean);
   const secs = [
-    ['ov', 'Overview', `<h2>Overview</h2><p>${f(d.summary)}</p>
+    ['ov', 'Overview', `<h2>Overview</h2><p>${f(d.summary)}</p>${d.learn ? `<h3>New to this healer? Learn it in this order</h3><ol class="rules">${d.learn.map(x => `<li>${f(x)}</li>`).join('')}</ol><p>Then practise: <a href="#trainer-${d.id}-${fac}-who">Who needs what</a> shows one frozen moment at a time, and <a href="#trainer-${d.id}-${fac}-group">Practice group</a> is a 90-second fight with live health bars. Set your level there, and you only get the abilities you have learned.</p>` : ''}
      <h3>New at level 83</h3>
      <div class="cols"><div class="box"><h4>${ico('burst')}Active: ${esc(t(d.new83.active[0]))}</h4><p>${f(d.new83.active[1])}</p></div>
       <div class="box"><h4>${ico('proc')}Passive: ${esc(t(d.new83.passive[0]))}</h4><p>${f(d.new83.passive[1])}</p></div></div>`],
@@ -400,7 +400,7 @@ function route() {
     if (own && own !== '#' + h) { curHash = own; try { history.replaceState(null, '', own); } catch (e) {} } // old address: show the page's own one
     html = spec(m[1], m[2]); nav = 'specs';
   }
-  else if ((m = h.match(/^trainer(?:-([a-z]+)-(imp|rep))?$/)) && TRAIN[m[1] || 'shieldtech']) { tctx = trainerCtx(m[1] || 'shieldtech', m[2] || 'rep'); html = TRAINER.html(tctx); nav = 'specs'; }
+  else if ((m = h.match(/^trainer(?:-([a-z]+)-(imp|rep)(?:-(who|group|opener|rot|calls))?)?$/)) && TRAIN[m[1] || 'shieldtech']) { tctx = trainerCtx(m[1] || 'shieldtech', m[2] || 'rep'); tctx.drill = m[3]; html = TRAINER.html(tctx); nav = 'specs'; }
   else if (h === 'flashpoints') html = contentIndex(FLASHPOINTS, 'fp');
   else if (h === 'operations') html = contentIndex(OPERATIONS, 'op');
   else if ((m = h.match(/^fp-([a-z0-9-]+)$/))) { html = content(FLASHPOINTS.find(x => x.id === m[1]), 'fp'); nav = 'flashpoints'; }

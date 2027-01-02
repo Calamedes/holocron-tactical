@@ -4,24 +4,28 @@ window.TRAINER = (() => {
   const KEYS = ['1','2','3','4','5','6','R','T','F','G','V'], SLOTS = ['Up','Mid','Low'].flatMap(r => ['Left','Mid','Right'].map(c => r + '-' + c));
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem('ht-tr-' + k)) ?? d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem('ht-tr-' + k, JSON.stringify(v)); } catch (e) {} };
-  const DRILLS = {opener:['Opener','Press the opener in order.'], rot:['Rotation','A practice boss. Press the best ability for what you see, 30 times.'], absorb:['Emergency absorb','A big hit is coming and your main absorb is on cooldown.'], calls:['Defense calls','Read what is about to happen and press the right answer.']};
-  const opts = {drill:'opener', help:'show', start:'far', level:MAX};
+  const DRILLS = {opener:['Opener','Press the opener in order.'], rot:['Rotation','A practice boss. Press the best ability for what you see, 30 times.'], absorb:['Emergency absorb','A big hit is coming and your main absorb is on cooldown.'], calls:['Defense calls','Read what is about to happen and press the right answer.'],
+    who:['Who needs what','The fight is frozen. Click the health bar of the person you want to heal, then press the heal.'], group:['Practice group','A 90-second fight with four live health bars. Click a bar, then press the heal. Keep everyone standing.']};
+  const opts = {drill:'opener', help:'show', start:'far', level:MAX, hlevel:MAX, pace:'easy'};
   let run = null;
   /* A spec with its own prio list (Shield Tech) has the simulated boss, the absorb drill and the level setting. Every other spec plays the opener and rotation blocks from its spec page. */
-  const drills = (T, d) => T.prio ? DRILLS : {opener: DRILLS.opener, rot: ['Rotation', 'Read the situation, then play that block in order.'], calls: d.role === 'heal' ? ['Healing and defense calls', DRILLS.calls[1]] : DRILLS.calls};
+  const SIMD = T => T.prio, HEAL = d => window.HEALERS?.[d.id], pick = (o, ks) => Object.fromEntries(ks.map(k => [k, o[k]]));
+  const drills = (T, d) => SIMD(T) ? pick(DRILLS, ['opener','rot','absorb','calls']) : {...(HEAL(d) ? pick(DRILLS, ['who','group']) : {}), opener: DRILLS.opener, rot: ['Rotation', 'Read the situation, then play that block in order.'], calls: d.role === 'heal' ? ['Healing and defense calls', DRILLS.calls[1]] : DRILLS.calls};
 
   function html(ctx) {
     Object.assign(opts, load('opts', {}));
-    const {d, fac, esc, name, title, href, list} = ctx, T = TRAIN[d.id], dr = drills(T, d), onT = Object.keys(ctx.binds).includes('Ctrl+T') && ctx.binds['Ctrl+T'].ab; if (!dr[opts.drill]) opts.drill = 'opener';
+    const {d, fac, esc, name, title, href, list} = ctx, T = TRAIN[d.id], dr = drills(T, d), onT = Object.keys(ctx.binds).includes('Ctrl+T') && ctx.binds['Ctrl+T'].ab; if (ctx.drill && dr[ctx.drill]) opts.drill = ctx.drill; if (!dr[opts.drill]) opts.drill = Object.keys(dr)[0];
     const seg = (key, label, list) => `<fieldset class="trseg"><legend>${label}</legend>${list.map(([v, l]) => `<button type="button" data-tro="${key}" data-v="${v}" aria-pressed="${String(opts[key]) === v}">${l}</button>`).join('')}</fieldset>`;
     return `<div class="wrap trainer"><div class="crumbs"><a href="${href}">${esc(title)}</a> / Trainer</div>
      <h1>${esc(title)} trainer</h1>
      <p class="lede">Practise on your own keys. Press them on your keyboard and mouse, or tap the pad.</p>
      <label class="trspec">Spec <select id="trspec">${list.map(([role, specs]) => `<optgroup label="${role}">${specs.map(([v, l]) => `<option value="${v}"${v === `${d.id}-${fac}` ? ' selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join('')}</select></label>
      <div class="trset">${seg('drill', 'Drill', Object.entries(dr).map(([k, v]) => [k, v[0]]))}
-      ${seg('help', 'Help', [['show','Show ability and key'],['name','Ability only'],['none','From memory']])}
+      ${seg('help', 'Help', [['show','Show ability and key'],['name',HEAL(d) ? 'Less' : 'Ability only'],['none','From memory']])}
       ${T.prio ? `<div id="trstart">${seg('start', 'Opener starts', [['far','At range'],['near','Close, cooldown reset'],['noreset','Close, no reset']])}</div>
-      <label class="trlv">Your level <input type="number" id="trlv" min="15" max="${MAX}" value="${opts.level}" inputmode="numeric"></label>` : ''}</div>
+      <label class="trlv">Your level <input type="number" id="trlv" min="15" max="${MAX}" value="${opts.level}" inputmode="numeric"></label>` : ''}
+      ${HEAL(d) ? `<div id="trpace">${seg('pace', 'Pace', [['easy','Gentle'],['normal','Normal'],['hard','Hard']])}</div>
+      <label class="trlv" id="trhlv">Your level <input type="number" id="trlv" min="15" max="${MAX}" value="${opts.hlevel}" inputmode="numeric"></label>` : ''}</div>
      <section class="trstage" id="trstage" tabindex="-1" aria-label="Practice area"><div class="trhint" id="trhint"></div>
       <div id="trstate"></div><div class="trprompt" id="trprompt"></div>
       <p class="trmsg" id="trmsg" role="status"></p>
@@ -29,22 +33,26 @@ window.TRAINER = (() => {
      <div class="trpads" id="trpad"></div>
      <details id="trteach"><summary>Set up mouse side buttons</summary><p>These are already set: Mid-Left (F4), Mid-Mid (F5), and Low-Left, Low-Mid and Low-Right (7, 8 and 9). F5 won't reload the page while a drill is running. To set another button, pick a position, then press that button on your mouse. If nothing happens, the browser can't see that button, so tap the pad instead.</p>
       <div class="mgrid" id="trslots"></div><p class="small" id="trteachmsg" role="status"></p><button type="button" class="btn ghost" id="trforget">Reset mouse setup</button></details>
+     ${HEAL(d) ? `<details><summary>How targeting works here</summary><p>It works like the game: click a health bar to select that person, then press the heal. The selected bar has a bright border, and stays selected until you click another one. Attacks always go to the boss. Hold Alt with any heal to send it to the tank without changing your selection, the way the game's focus target modifier does. On a phone, tap the bar and then the ability under the bars.</p></details>` : ''}
      ${onT ? `<p class="small mute">Browsers keep Ctrl+T for opening a new tab, so tap the pad for ${esc(onT)} here. In the game the key works.</p>` : ''}
-     <details><summary>What the ${T.prio ? 'practice boss' : 'trainer'} simplifies</summary><p>${T.prio ? '' : `The opener and rotation blocks are the ones on the <a href="${href}">${esc(title)} page</a>, and its rotation status note says where they come from. The keys are that page's keybind map. Cooldowns, resources and procs are not simulated: each block tells you when it applies, and in a real fight you pick the block. It trains your hands and the order, and does not predict damage or survival.` }${!T.prio ? '' : `Cooldowns and procs follow the 8.0 tooltips where we have them. Energy costs, energy regeneration, how often you shield, and the ${esc(name('Shatter Slug'))} cooldown are estimates, and alacrity is left out. It trains what to press next; it does not predict damage or survival.`}</p></details></div>`;
+     <details><summary>What the ${T.prio ? 'practice boss' : 'trainer'} simplifies</summary><p>${T.prio ? '' : `The opener and rotation blocks are the ones on the <a href="${href}">${esc(title)} page</a>, and its rotation status note says where they come from. The keys are that page's keybind map. Cooldowns, resources and procs are not simulated: each block tells you when it applies, and in a real fight you pick the block. It trains your hands and the order, and does not predict damage or survival.` }${!T.prio ? '' : `Cooldowns and procs follow the 8.0 tooltips where we have them. Energy costs, energy regeneration, how often you shield, and the ${esc(name('Shatter Slug'))} cooldown are estimates, and alacrity is left out. It trains what to press next; it does not predict damage or survival.`}</p>${HEAL(d) ? `<p>The practice group is a small simulation. Costs, cooldowns and durations follow the 8.0 tooltips where we could read them, and the rest are estimates. How hard the boss hits and how much each heal gives are set for practice, so good results here do not mean the same numbers in game. Crits, alacrity, range and movement are left out. Set your level and you only get abilities you have learned.</p>` : ''}</details></div>`;
   }
 
   function init(ctx) {
     stop();
     const d = ctx.d, T = TRAIN[d.id], sim = !!T.prio, DR = drills(T, d), $ = s => document.querySelector(s), {esc, name, fill, binds} = ctx;
     const stage = $('#trstage');
-    const level = () => sim ? opts.level : MAX, lvOf = n => T.lv?.[n] ?? 1, has = n => lvOf(n) <= level();
+    const H = HEAL(d), healing = () => H && (opts.drill === 'who' || opts.drill === 'group');
+    const level = () => sim ? opts.level : healing() ? opts.hlevel : MAX, lvOf = n => T.lv?.[n] ?? 1, has = n => lvOf(n) <= level();
+    /* healers: the same key holds an earlier version of some abilities at lower levels */
+    const young = n => healing() && H.ab[n]?.young && level() < H.ab[n].lvNew ? H.ab[n].young : n;
     /* the ability actually on this key at your level, or null */
-    const own = n => !sim ? n : has(n) ? n : T.before[n] && has(T.before[n]) ? T.before[n] : null;
+    const own = n => !sim ? young(n) : has(n) ? n : T.before[n] && has(T.before[n]) ? T.before[n] : null;
     const slotOf = n => { if (!sim) return Object.keys(binds).find(k => binds[k].en === n) || null; const base = Object.keys(T.before).find(k => T.before[k] === n) || n; return Object.keys(binds).find(k => binds[k].ab === name(base)) || null; };
     /* text that names an ability you do not have yet names the one you do */
     const txt = s => fill(s.replace(/\{([^}]+)\}/g, (m, n) => own(n) ? '{' + own(n) + '}' : m));
     const keyAbility = key => { const r = binds[key]; if (!r || !r.ab) return null; if (!sim) return r.en || undefined; for (const n of Object.keys(T.lv)) if (name(n) === r.ab) return own(n); return undefined; };
-    const label = key => { const a = keyAbility(key); return a ? name(a) : a === null ? '' : binds[key]?.ab || ''; };
+    const label = key => { const a = keyAbility(key); if (healing() && a) return name(young(a)); return a ? name(a) : a === null ? '' : binds[key]?.ab || ''; };
     const steps = list => list.map(([n, why, kind]) => ({n: own(n), why, kind})).filter(s => s.n);
     /* spec-page lists: one key covers raid buff and adrenal on some maps, and a step with no key (a stance, say) is left out */
     const canon = n => slotOf(n) || n !== 'Adrenal' ? n : 'Raidbuff / adrenal';
@@ -70,9 +78,15 @@ window.TRAINER = (() => {
     function slots(active) { const m = mouse(), t = Object.values(m); $('#trslots').innerHTML = SLOTS.map(s => `<button type="button" class="key" data-trs="${s}" aria-pressed="${s === active}"><span class="kk">${s}</span><span class="ka">${s === active ? 'Press it now' : t.includes(s) ? 'Set' : 'Not set'}</span></button>`).join(''); }
     let teaching = null;
 
-    const score = () => { $('#trscore').textContent = run ? `${run.hit} right, ${run.miss} missed` : ''; };
+    const score = () => { $('#trscore').textContent = run && !run.quiet ? `${run.hit} right, ${run.miss} missed` : ''; };
+    const sim4 = H && HEALSIM.ui(H, {ctx, fac: ctx.fac, esc, name: n => name(young(n)), txt, msg, $, opts, slotOf, kbd, level, pad, hit, miss, run: () => run, set: x => { run = x; }, press: n => run?.press(n), over: () => { run = null; }});
     function hit() { run.hit++; score(); }
     function miss(t) { run.miss++; msg(t, 'bad'); score(); }
+    function healDone(s) {
+      const key = [d.id, 'group', opts.pace, opts.help, level()].join('|'), best = load('best', {}), won = s.over === 'won', alive = s.u.filter(x => !x.dead).length;
+      if (won && (best[key]?.a || 0) < alive) { best[key] = {a: alive}; save('best', best); }
+      $('#trgo').textContent = 'Go again'; msg(won && alive === 4 ? 'Saved as a clean win for these settings.' : '', 'ok'); $('#trscore').textContent = ''; pad();
+    }
     function finish(extra = '') {
       const r = run, key = [ctx.d.id, opts.drill, sim && opts.drill === 'opener' ? opts.start : '', opts.help, level()].join('|'), best = load('best', {}), old = best[key]?.m;
       run = null; if (old == null || r.miss < old) { best[key] = {m: r.miss}; save('best', best); }
@@ -195,14 +209,15 @@ window.TRAINER = (() => {
     }
 
     function idle() {
-      stop(); const dr = DR[opts.drill]; if (sim) $('#trstart').hidden = opts.drill !== 'opener'; $('#trgo').textContent = 'Start'; $('#trstate').innerHTML = ''; $('#trscore').textContent = '';
+      stop(); const dr = DR[opts.drill]; if (H) { $('#trpad').hidden = healing(); stage.classList.toggle('qfirst', opts.drill === 'who'); $('#trpace').hidden = opts.drill !== 'group'; $('#trhlv').hidden = !healing(); } if (sim) $('#trstart').hidden = opts.drill !== 'opener'; $('#trgo').textContent = 'Start'; $('#trstate').innerHTML = ''; $('#trscore').textContent = '';
       $('#trprompt').innerHTML = `<b>${dr[0]}</b><span>${dr[1]}</span>`;
-      chain();
+      chain(); if (healing()) $('#trhint').innerHTML = '';
       msg(!sim ? '' : opts.drill === 'opener' && opts.start !== 'far' ? txt(level() < 43 ? 'The {Heavy Flamethrower} reset is a level 43 passive, so below that it stays on its 18s cooldown.' : opts.start === 'near' ? 'For when {Heavy Flamethrower} lights up again after your first few attacks.' : 'For when {Heavy Flamethrower} is still on cooldown after {Rail Shot}.') : opts.drill === 'absorb' && level() < 83 ? txt('Below level 83, {Energy Yield} does not reset {Payday}, so the last step waits for its own cooldown.') : ''); pad();
     }
     function start() {
       stop(); chain(); $('#trgo').textContent = 'Stop'; msg('');
-      if (!sim && opts.drill === 'opener') sequence(opener(), {done: 'Now go to the rotation.'});
+      if (healing()) { $('#trhint').innerHTML = ''; if (opts.drill === 'group') run = sim4.fight(healDone); else sim4.who(() => finish()); pad(); }
+      else if (!sim && opts.drill === 'opener') sequence(opener(), {done: 'Now go to the rotation.'});
       else if (!sim && opts.drill === 'rot') blockDrill();
       else if (opts.drill === 'opener') sequence(steps(T.opener[startKey()]), {done: startKey() === 'noreset' && own('Explosive Fuel') ? 'Go to the priority list. Save {Explosive Fuel} for the moment {Heavy Flamethrower} is back.' : 'Now go to the priority list.'});
       else if (opts.drill === 'absorb') { const l = steps(level() >= 83 ? T.absorb : T.absorbLow); sequence(l, {hold: l.length === 4 ? 3 : 0, done: l.length === 4 ? '{Payday} now covers you for 6s.' : ''}); }
@@ -211,7 +226,7 @@ window.TRAINER = (() => {
     }
 
     /* ---------- input ---------- */
-    const pressKey = key => { if (!run) return; const a = keyAbility(key); if (a) run.press(a); else if (binds[key]?.ab) miss(`${kbd(key)} is ${esc(binds[key].ab)}. Not this time.`); };
+    const pressKey = (key, focus) => { if (!run) return; const a = keyAbility(key); if (a) run.press(a, focus); else if (binds[key]?.ab) miss(`${kbd(key)} is ${esc(binds[key].ab)}. Not this time.`); };
     const mods = e => (e.ctrlKey ? 'Ctrl+' : '') + (e.shiftKey ? 'Shift+' : '');
     const fromCode = (e, code) => { const m = mouse(), p = mods(e), s = m[p + code] || (m[code] && p + m[code]); if (s) return s; const k = code.replace(/^(Digit|Key)/, ''); return KEYS.includes(k) && k !== code ? p + k : null; };
     function teach(e, code) {
@@ -221,11 +236,11 @@ window.TRAINER = (() => {
       const m = taught(); for (const x in m) if (m[x] === teaching) delete m[x]; m[p + code] = teaching; save('mouse', m); say.textContent = `${teaching} is set.`; teaching = null; slots();
     }
     const live = () => { if (document.contains(stage)) return true; off(); return false; };
-    const onKey = e => { if (!live() || e.repeat || e.metaKey || e.altKey) return;
+    const onKey = e => { if (!live() || e.repeat || e.metaKey || (e.altKey && !healing())) return;
       if (teaching) { if (e.key === 'Escape') { teaching = null; return slots(); } return teach(e, e.code); }
       if (!run || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       if (e.key === 'Escape') return idle();
-      const k = fromCode(e, e.code); if (k) { e.preventDefault(); pressKey(k); } };
+      const k = fromCode(e, e.code); if (k) { e.preventDefault(); pressKey(k, e.altKey); } };
     /* side buttons 4 and 5 are Back and Forward in a browser, so hold those while a drill runs */
     const onMouse = e => { if (!live() || e.button < 3) return; if (!teaching && !run) return; e.preventDefault(); if (e.type !== 'mousedown') return; const c = 'Btn' + e.button; if (teaching) return teach(e, c); const k = fromCode(e, c); if (k) pressKey(k); };
     const EV = ['mousedown', 'mouseup', 'auxclick'];
@@ -235,7 +250,7 @@ window.TRAINER = (() => {
 
     document.querySelectorAll('[data-tro]').forEach(b => b.addEventListener('click', () => { opts[b.dataset.tro] = b.dataset.v; save('opts', opts); document.querySelectorAll(`[data-tro="${b.dataset.tro}"]`).forEach(x => x.setAttribute('aria-pressed', x === b)); idle(); }));
     $('#trspec').addEventListener('change', e => { location.hash = 'trainer-' + e.target.value; });
-    $('#trlv')?.addEventListener('change', e => { const v = Math.max(15, Math.min(MAX, Math.round(+e.target.value) || MAX)); e.target.value = v; opts.level = v; save('opts', opts); idle(); });
+    $('#trlv')?.addEventListener('change', e => { const v = Math.max(15, Math.min(MAX, Math.round(+e.target.value) || MAX)); e.target.value = v; opts[H ? 'hlevel' : 'level'] = v; save('opts', opts); idle(); });
     $('#trgo').addEventListener('click', () => run ? idle() : start());
     $('#trpad').addEventListener('click', e => { const b = e.target.closest('[data-trk]'); if (b) pressKey(b.dataset.trk); });
     $('#trslots').addEventListener('click', e => { const b = e.target.closest('[data-trs]'); if (!b) return; if (run) idle(); teaching = b.dataset.trs; $('#trteachmsg').textContent = ''; slots(teaching); });
