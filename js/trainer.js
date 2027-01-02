@@ -1,16 +1,16 @@
 /* Keybind trainer. app.js calls TRAINER.html() for the page and TRAINER.init() once it is on screen, and passes its helpers in ctx. */
 window.TRAINER = (() => {
   const GCD = 1.5, MAX = 85;
-  const KEYS = ['1','2','3','4','5','6','R','T','F','G','V'], SLOTS = ['Up','Mid','Low'].flatMap(r => ['Left','Mid','Right'].map(c => r + '-' + c));
+  const KEYS = ['1','2','3','4','5','6','R','T','F','G','V'], SLOTS = ['Mid','Low'].flatMap(r => ['Left','Mid','Right'].map(c => r + '-' + c));
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem('ht-tr-' + k)) ?? d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem('ht-tr-' + k, JSON.stringify(v)); } catch (e) {} };
-  const DRILLS = {opener:['Opener','Press the opener in order.'], rot:['Rotation','A practice boss. Press the best ability for what you see, 30 times.'], absorb:['Emergency absorb','A big hit is coming and your main absorb is on cooldown.'], calls:['Defense calls','Read what is about to happen and press the right answer.'],
+  const DRILLS = {opener:['Opener','Press the opener in order.'], rot:['Rotation','A practice boss. Press the best ability for what you see, 30 times.'], absorb:['Emergency absorb','A big hit is coming and your main absorb is on cooldown.'], packs:['Packs','Play the short chain for a pack, then the one for whoever is left.'], calls:['Defense calls','Read what is about to happen and press the right answer.'],
     who:['Who needs what','The fight is frozen. Click the health bar of the person you want to heal, then press the heal.'], group:['Practice group','A 90-second fight with four live health bars. Click a bar, then press the heal. Keep everyone standing.']};
   const opts = {drill:'opener', help:'show', start:'far', level:MAX, hlevel:MAX, pace:'easy'};
   let run = null;
   /* A spec with its own prio list (Shield Tech) has the simulated boss, the absorb drill and the level setting. Every other spec plays the opener and rotation blocks from its spec page. */
   const SIMD = T => T.prio, HEAL = d => window.HEALERS?.[d.id], pick = (o, ks) => Object.fromEntries(ks.map(k => [k, o[k]]));
-  const drills = (T, d) => SIMD(T) ? pick(DRILLS, ['opener','rot','absorb','calls']) : {...(HEAL(d) ? pick(DRILLS, ['who','group']) : {}), opener: DRILLS.opener, rot: ['Rotation', 'Read the situation, then play that block in order.'], calls: d.role === 'heal' ? ['Healing and defense calls', DRILLS.calls[1]] : DRILLS.calls};
+  const drills = (T, d) => SIMD(T) ? pick(DRILLS, ['opener','rot','packs','absorb','calls']) : {...(HEAL(d) ? pick(DRILLS, ['who','group']) : {}), opener: DRILLS.opener, rot: ['Rotation', 'Read the situation, then play that block in order.'], packs: DRILLS.packs, calls: d.role === 'heal' ? ['Healing and defense calls', DRILLS.calls[1]] : DRILLS.calls};
 
   function html(ctx) {
     Object.assign(opts, load('opts', {}));
@@ -48,7 +48,7 @@ window.TRAINER = (() => {
     const young = n => healing() && H.ab[n]?.young && level() < H.ab[n].lvNew ? H.ab[n].young : n;
     /* the ability actually on this key at your level, or null */
     const own = n => !sim ? young(n) : has(n) ? n : T.before[n] && has(T.before[n]) ? T.before[n] : null;
-    const slotOf = n => { if (!sim) return Object.keys(binds).find(k => binds[k].en === n) || null; const base = Object.keys(T.before).find(k => T.before[k] === n) || n; return Object.keys(binds).find(k => binds[k].ab === name(base)) || null; };
+    const slotOf = n => { const same = PACKS[d.id].same?.[n]; if (!sim) return Object.keys(binds).find(k => binds[k].en === n) || (same ? slotOf(same) : null); const base = Object.keys(T.before).find(k => T.before[k] === n) || n; return Object.keys(binds).find(k => binds[k].ab === name(base)) || null; };
     /* text that names an ability you do not have yet names the one you do */
     const txt = s => fill(s.replace(/\{([^}]+)\}/g, (m, n) => own(n) ? '{' + own(n) + '}' : m));
     const keyAbility = key => { const r = binds[key]; if (!r || !r.ab) return null; if (!sim) return r.en || undefined; for (const n of Object.keys(T.lv)) if (name(n) === r.ab) return own(n); return undefined; };
@@ -59,10 +59,12 @@ window.TRAINER = (() => {
     const note = n => { const all = [...d.priority, ...d.cds], hit = all.find(x => x[0] === n) || all.find(x => x[0].split(/ \/ |, | → /).includes(n)) || all.find(x => x[0].includes(n)); return T.why?.[n] ?? hit?.[1] ?? TRAIN_WHY[n] ?? ''; };
     const page = seq => seq.map(([n, , kind]) => ({n: canon(n), why: note(n) || (kind === 'pre' ? 'Before the pull.' : ''), kind})).filter(s => slotOf(s.n));
     const blocks = sim ? [] : (T.blocks || d.rot.blocks).map(b => ({...b, list: page(b.seq)}));
+    const PK = PACKS[d.id], packList = seq => steps(seq.map(n => [n, ''])).filter(s => slotOf(s.n));
+    const packs = [{name: 'A pack', when: 'Several weak or standard enemies.', note: PK.rep, list: packList(PK.pack)}, {name: 'Strong enemy left', when: 'The weak ones are dead. One or two tougher enemies are still standing.', list: packList(PK.left)}];
     const opener = () => sim ? steps(T.opener[startKey()]) : page(d.opener);
     const msg = (t, c = '') => { const m = $('#trmsg'); m.className = 'trmsg ' + c; m.innerHTML = t; };
     /* The prompt has already moved on when this shows, so it always says which press it is about. With full help the reason sits under the current prompt instead. */
-    const right = (n, why) => msg(`<b>Last press, ${esc(name(n))}:</b> ${opts.help === 'show' ? 'right.' : txt(why)}`, 'ok last');
+    const right = (n, why) => msg(`<b>Last press, ${esc(name(n))}:</b> ${opts.help === 'show' || !why ? 'right.' : txt(why)}`, 'ok last');
     const reason = why => opts.help === 'show' && why ? `<p class="trwhy">${txt(why)}</p>` : '';
     const kbd = k => `<kbd>${esc(k || 'no key')}</kbd>`;
 
@@ -115,15 +117,15 @@ window.TRAINER = (() => {
     }
 
     /* ---------- rotation blocks from the spec page: T.order is the order they come round in, without it they come at random ---------- */
-    function blockDrill() {
+    function blockDrill(blocks, order) {
       const q = []; let n = 0, last = -1;
-      while (n < 24) { const k = T.order ? T.order[q.length % T.order.length] : (x => x === last ? (x + 1) % blocks.length : x)(Math.floor(Math.random() * blocks.length)); last = k; q.push(blocks[k]); n += blocks[k].list.length; }
+      while (n < 24) { const k = order ? order[q.length % order.length] : (x => x === last ? (x + 1) % blocks.length : x)(Math.floor(Math.random() * blocks.length)); last = k; q.push(blocks[k]); n += blocks[k].list.length; }
       let b = 0, i = 0;
       const show = () => { const B = q[b], s = B.list[i]; $('#trstate').innerHTML = `<div class="trsit"><b>${esc(name(B.name))}</b><span>${txt(B.when)}</span>${opts.help === 'show' && B.note ? `<span class="small">${txt(B.note)}</span>` : ''}</div>`; $('#trprompt').innerHTML = ask(s.n, `Step ${i + 1} of ${B.list.length}, block ${b + 1} of ${q.length}`) + reason(s.why); chain(i, B); pad(); };
       run = {hit: 0, miss: 0, want: () => q[b].list[i].n, press(p) {
         const s = q[b].list[i];
-        if (p !== s.n) return miss(opts.help === 'none' ? `Not ${esc(name(p))}. Try again.` : `That was ${esc(name(p))}. You want ${esc(name(s.n))} on ${kbd(slotOf(s.n))}.`);
-        hit(); right(p, s.why);
+        if (p !== s.n && p !== PACKS[d.id].same?.[s.n]) return miss(opts.help === 'none' ? `Not ${esc(name(p))}. Try again.` : `That was ${esc(name(p))}. You want ${esc(name(s.n))} on ${kbd(slotOf(s.n))}.`);
+        hit(); right(s.n, s.why);
         if (++i >= q[b].list.length) { i = 0; if (++b >= q.length) return finish(); }
         show();
       }};
@@ -201,8 +203,8 @@ window.TRAINER = (() => {
     const startKey = () => opts.start === 'near' && level() < 43 ? 'noreset' : opts.start;
     const rotList = () => T.prio.map(([n, note, proc]) => ({n: own(n), note, proc})).filter(x => x.n && (!x.proc || level() >= 43));
     function chain(at = -1, block) {
-      if (!sim && opts.drill === 'rot' && !block) { /* not running: show every block */
-        $('#trhint').innerHTML = blocks.map(b => `<span class="trlead">${esc(name(b.name))}</span><ol>${b.list.map(x => `<li>${esc(name(x.n))} ${kbd(slotOf(x.n))}</li>`).join('')}</ol>`).join(''); return; }
+      if ((opts.drill === 'packs' || !sim && opts.drill === 'rot') && !block) { /* not running: show every block */
+        $('#trhint').innerHTML = (opts.drill === 'packs' ? packs : blocks).map(b => `<span class="trlead">${esc(name(b.name))}</span><ol>${b.list.map(x => `<li>${esc(name(x.n))} ${kbd(slotOf(x.n))}</li>`).join('')}</ol>`).join(''); return; }
       const list = block ? block.list : opts.drill === 'opener' ? opener() : opts.drill === 'absorb' ? steps(level() >= 83 ? T.absorb : T.absorbLow) : opts.drill === 'rot' ? rotList() : [];
       const hide = run && opts.help === 'none', keys = !run || opts.help === 'show', rot = sim && opts.drill === 'rot';
       $('#trhint').innerHTML = hide || !list.length ? '' : `<span class="trlead">${rot ? 'Priority, highest first' : block ? 'This block' : 'Full chain'}</span><ol>${list.map((x, i) => `<li class="${i === at ? 'now' : !rot && i < at ? 'done' : ''}"${i === at ? ' aria-current="step"' : ''}>${esc(name(x.n))}${x.note ? ` (${x.note})` : ''}${keys ? ' ' + kbd(slotOf(x.n)) : ''}</li>`).join('')}</ol>`;
@@ -218,7 +220,8 @@ window.TRAINER = (() => {
       stop(); chain(); $('#trgo').textContent = 'Stop'; msg('');
       if (healing()) { $('#trhint').innerHTML = ''; if (opts.drill === 'group') run = sim4.fight(healDone); else sim4.who(() => finish()); pad(); }
       else if (!sim && opts.drill === 'opener') sequence(opener(), {done: 'Now go to the rotation.'});
-      else if (!sim && opts.drill === 'rot') blockDrill();
+      else if (opts.drill === 'packs') blockDrill(packs, [0, 1]);
+      else if (!sim && opts.drill === 'rot') blockDrill(blocks, T.order);
       else if (opts.drill === 'opener') sequence(steps(T.opener[startKey()]), {done: startKey() === 'noreset' && own('Explosive Fuel') ? 'Go to the priority list. Save {Explosive Fuel} for the moment {Heavy Flamethrower} is back.' : 'Now go to the priority list.'});
       else if (opts.drill === 'absorb') { const l = steps(level() >= 83 ? T.absorb : T.absorbLow); sequence(l, {hold: l.length === 4 ? 3 : 0, done: l.length === 4 ? '{Payday} now covers you for 6s.' : ''}); }
       else if (opts.drill === 'calls') calls(); else rotation();

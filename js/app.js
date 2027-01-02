@@ -96,6 +96,7 @@ function kbIndex(d, fac) {
   Object.entries(kbRows(d, fac)).forEach(([k, r]) => { if (r.ab && !(r.ab in X)) X[r.ab] = k; });
   const t = tr(styleOf(d.style), fac);
   ['Adrenal', 'Raidbuff / adrenal'].forEach(a => { const v = X[a] || X['Raidbuff / adrenal'] || X['Adrenal']; if (v) X[a] = v; });
+  Object.entries(PACKS[d.id]?.same || {}).forEach(([a, b]) => { X[t(a)] ??= X[t(b)]; });
   return new Proxy(X, {get: (o, n) => o[n] ?? o[t(n)]});
 }
 const kbTag = (t, name) => { const k = KBX[t(name)]; return k ? `<span class="kbtag" title="Your keybind">${esc(k)}</span>` : ''; };
@@ -121,6 +122,17 @@ function rotSection(d, t, f) {
    ${r.blocks.map(b => `<div class="box rotblock"><h3>${esc(t(b.name))}</h3><p class="small mute">When: ${f(b.when)}</p>${ch(b.seq)}<p>${f(b.note)}</p>
     <details><summary>As a text list</summary><ol>${b.seq.map(o => `<li>${esc(t(o[0]))}${kbText(t, o[0])}${o[2]==='off'?' (off GCD)':''}</li>`).join('')}</ol></details></div>`).join('')}
    <h3>Rules that keep it working</h3><ol class="rules">${r.rules.map(x => `<li>${f(x)}</li>`).join('')}</ol>`;
+}
+/* packs.js: two short chains. The icon comes from the spec's own opener and blocks, or is the AoE one. */
+const packSeq = (d, seq) => { const all = [...d.opener, ...(d.rot?.blocks || []).flatMap(b => b.seq)]; return seq.map(n => [n, all.find(x => x[0] === n)?.[1] || 'aoe', ['Stealth', 'Take Cover'].includes(n) ? 'pre' : undefined]); };
+function packSection(d, t, f) {
+  const p = PACKS[d.id], ch = seq => `<div class="chain">${packSeq(d, seq).map((o, i, a) => chip(t, o, i) + (i < a.length-1 ? '<span class="arrow" aria-hidden="true">›</span>' : '')).join('')}</div>`;
+  return `<h2>Packs and trash</h2><p>For everything that is not a boss. Play the first chain on the group, then the second on whoever is still standing. You do not need a big cooldown.</p>
+   <div class="box rotblock"><h3>1. The pack</h3>${ch(p.pack)}<p>${f(p.rep)}</p></div>
+   <div class="box rotblock"><h3>2. Strong or elite enemies left over</h3>${ch(p.left)}<p>Press whichever of these is ready, from left to right.</p></div>
+   <p><b>Save for bosses and hard elites:</b> ${p.save.map(n => esc(t(n))).join(', ')}.</p>
+   <ul>${p.tips.map(x => `<li>${f(x)}</li>`).join('')}</ul>
+   <p class="small mute">${p.vk ? `Shortened from <a href="${p.vk}" target="_blank" rel="noopener">Vulkk's 7.9 solo guide</a> and adjusted to this page's ability tree. It has not been tested against an 8.0 guide.` : 'Our own order, built from the AoE section below and not a published rotation.'}</p>`;
 }
 /* gear picks for the DPS stat line; a spec's own line in statNote ("Accuracy 2+5, Alacrity 3+7, Crit 5+2") overrides the standard one */
 function statTable(d, f) {
@@ -160,6 +172,7 @@ function spec(id, fac) {
      <details><summary>Opener as a text list</summary><ol>${d.opener.map(o => `<li>${esc(t(o[0]))}${kbText(t, o[0])}${o[2]==='pre'?' (pre-pull)':o[2]==='off'?' (off GCD)':''}</li>`).join('')}</ol></details>`],
     d.rot && ['rot', 'Full rotation', rotSection(d, t, f)],
     d.rot && d.execute && ['ex', 'Execute', `<h2>Execute phase (under ${d.exPct || 30}%)</h2>${list(d.execute)}`],
+    PACKS[d.id] && ['packs', 'Packs and trash', packSection(d, t, f)],
     ['pr', d.rot ? 'Quick priority' : 'Priority', `<h2>${d.rot ? 'Quick priority' : 'Priority loop'}</h2><p>${d.prIntro ? f(d.prIntro) : 'After the opener, press the highest ability on this list that is ready.'}</p>
      <div class="prio"><ol class="ladder">${d.priority.map((p, i) => `<li style="--i:${i}"><div><b>${f(t(p[0]))}${p[0].split(' / ').map(n => kbText(t, n.replace(/ \(.*\)$/, ''))).join('')}</b><span>${f(p[1])}</span></div></li>`).join('')}</ol>
      <div class="loopbox">${loopSvg(d.priority.slice(0, 6).map(p => plain(t(p[0]))), c1, c2)}</div></div>`],
@@ -182,7 +195,8 @@ function spec(id, fac) {
     <p class="flav">${esc(d.flav[fac])}</p>
     <div class="tagrow"><span class="pill ${fac}">${fac==='imp'?'Empire':'Republic'}</span><span class="pill ${d.role}">${roleName[d.role]}</span><span class="pill">${d.dmg}</span><span class="pill">${st.armor} armor</span><span class="pill">Difficulty: ${diffName[d.diff]}</span></div>
     <a class="btn" href="${specHref(d, other)}">${other==='imp'?'Empire':'Republic'} mirror: ${specName(d, other)}</a>
-    ${TRAIN[d.id] ? `<a class="btn trlink" href="#trainer-${d.id}-${fac}">Practise in the trainer</a>` : ''}
+    ${TRAIN[d.id] ? `<a class="btn trlink" href="#trainer-${d.id}-${fac}">Practise in the trainer</a>
+    <a class="btn trlink" href="#trainer-${d.id}-${fac}-packs">Practise packs</a>` : ''}
     <p class="small mute sibs">Other ${st[fac].ac} specs: ${siblings.map(x => `<a href="${specHref(x, fac)}">${x[fac]}</a>`).join(' · ')}</p>
    </div><div class="glance"><h2>At a glance</h2><dl>${glance.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div></div></section>
   <div class="wrap specbody">
@@ -210,10 +224,10 @@ function kbRows(d, fac) {
   if (b.only) { Object.entries(b.set).forEach(([key, [cat, ab]]) => put(key, cat, ab)); return R; }
   const used = new Set([b.f, ...b.g, ...b.t]), def = b.def || k.def;
   KB_LAYOUT.rot.forEach((key, i) => { const ab = b.rot[i]; put(key, 'rot', ab && !used.has(ab) ? ab : null); });
-  put('6', 'def', def[0]); put('Up-Left', 'def', def[1]); put('Ctrl+6', 'def', def[2]);
+  put('6', 'def', def[0]); put('Ctrl+V', 'def', def[1]); put('Ctrl+6', 'def', def[2]);
   put('F', 'fill', b.f); if (b.sf) put('Shift+F', 'fill', b.sf);
   ['G', 'Shift+G', 'Ctrl+G'].forEach((key, i) => put(key, 'cd', b.g[i]));
-  ['T', 'Shift+T', 'Ctrl+T'].forEach((key, i) => put(key, 'aoe', b.t[i]));
+  ['T', 'Shift+T', 'Ctrl+F'].forEach((key, i) => put(key, 'aoe', b.t[i]));
   put('Shift+V', 'stealth', k.bstealth);
   if (k.stealth) put('Mid-Left', 'stealth', k.stealth); put('Mid-Mid', 'util', k.interrupt);
   put('Low-Left', 'move', 'Auto-run'); put('Shift+Low-Left', 'move', k.speed); put('Ctrl+Low-Left', 'move', 'Mount');
@@ -234,7 +248,7 @@ function keyboard(d, fac) {
   const picks = (BINDS[d.id].tree || KIT[d.style].tree).map(g => g.map(nm).filter(n => has.has(n))).filter(g => g.length);
   const pickNote = picks.length ? `<div class="note info"><b>Ability-tree picks:</b> these keys work only if you chose the ability in your tree. ${picks.map(g => g.length > 1 ? `Only one of ${g.slice(0, -1).map(n => `<b>${esc(n)}</b>`).join(', ')}${g.length > 2 ? ',' : ''} or <b>${esc(g[g.length - 1])}</b> at a time` : `<b>${esc(g[0])}</b>`).join('; ')}.</div>` : '';
   const keyRow = layer => ['1','2','3','4','5','6','R','T','F','G','V'].filter(k => R[layer + '+' + k] || !(layer === 'Shift' && /[1-6]/.test(k) || layer === 'Ctrl' && /[RT]/.test(k))).map(k => { const key = layer ? layer + '+' + k : k, r = R[key]; return `<div class="key ${r ? 'c-' + r.cat : 'c-free'}"><span class="kk">${esc(key)}</span><span class="ka">${r && r.ab ? esc(r.ab) : '<i>free</i>'}</span></div>`; }).join('');
-  const mouse = layer => ['Up','Mid','Low'].map(rw => ['Left','Mid','Right'].map(c => { const key = (layer ? layer + '+' : '') + rw + '-' + c, r = R[key]; return `<div class="key ${r ? 'c-' + r.cat : 'c-free'}"><span class="kk">${rw}-${c}</span><span class="ka">${r && r.ab ? esc(r.ab) : '<i>free</i>'}</span></div>`; }).join('')).join('');
+  const mouse = layer => ['Mid','Low'].map(rw => ['Left','Mid','Right'].map(c => { const key = (layer ? layer + '+' : '') + rw + '-' + c, r = R[key]; return `<div class="key ${r ? 'c-' + r.cat : 'c-free'}"><span class="kk">${rw}-${c}</span><span class="ka">${r && r.ab ? esc(r.ab) : '<i>free</i>'}</span></div>`; }).join('')).join('');
   const layers = ['', 'Shift', 'Ctrl'];
   return `<div class="box kbbox"><div class="fac" role="group" aria-label="Modifier layer">${layers.map((l, i) => `<button class="all" data-kbl="${i}" data-kb="${id}" aria-pressed="${i === 0}">${l || 'No modifier'}</button>`).join('')}</div>
    ${layers.map((l, i) => `<div class="kbl" data-kb="${id}" data-l="${i}" ${i ? 'hidden' : ''}><div class="kbgrid">${keyRow(l)}</div><h3 style="margin-top:16px">Mouse side buttons ${l ? '(' + l + ')' : ''}</h3><div class="mgrid">${mouse(l)}</div></div>`).join('')}
@@ -250,10 +264,10 @@ function keybindsPage() {
    <label for="kbsel" class="small mute">Pick a spec</label><br><select id="kbsel" class="search">${opts}</select><div id="kbout"></div>
    <h2>How the layout works</h2>
    <div class="grid"><div class="card"><h3>1-5, V, R: rotation</h3><p class="mute">Filled from the spec's priority list, top to bottom. Abilities already on F, G or T are not repeated.</p></div>
-   <div class="card"><h3>6: defensives</h3><p class="mute">6 is the biggest personal defensive. The second is on mouse Up-Left and the third on Ctrl+6.</p></div>
-   <div class="card"><h3>G and T</h3><p class="mute">G is the main burst cooldown (Shift+G raid buff/adrenal). T is the primary AoE with two more on Shift and Ctrl.</p></div>
-   <div class="card"><h3>Fill order</h3><p class="mute">Every other ability takes the first free key: 1-5, V, R, F, G and T, then the letter keys with Shift. Shift+1 to Shift+6 are never used. The mouse is used only when those are full.</p></div>
-   <div class="card"><h3>Mouse grid</h3><p class="mute">Mid-Left stealth, Mid-Mid interrupt, Low-Left auto-run, Shift+Low-Left speed, Ctrl+Low-Left mount. Up-Left is the second defensive. The other buttons take whatever does not fit on the keyboard, starting with Mid-Right.</p></div></div>
+   <div class="card"><h3>6: defensives</h3><p class="mute">6 is the biggest personal defensive. The second is on Ctrl+V and the third on Ctrl+6.</p></div>
+   <div class="card"><h3>G and T</h3><p class="mute">G is the main burst cooldown (Shift+G raid buff/adrenal). T is the primary AoE, with two more on Shift+T and Ctrl+F.</p></div>
+   <div class="card"><h3>Fill order</h3><p class="mute">Every other ability takes the first free key: 1-5, V, R, F, G and T, then the letter keys with Shift. Shift+1 to Shift+6, Ctrl+R and Ctrl+T are never used. The mouse is used only when those are full.</p></div>
+   <div class="card"><h3>Mouse grid</h3><p class="mute">Mid-Left stealth, Mid-Mid interrupt, Low-Left auto-run, Shift+Low-Left speed, Ctrl+Low-Left mount. The other buttons take whatever does not fit on the keyboard, starting with Mid-Right. The upper row is not used.</p></div></div>
    <div class="note info">Classes with no real stealth get a useful substitute on Shift+V (for example Phase Walk, Entrench or a jump). Mid-Left then holds something else or stays free: Snipers and Gunslingers have Take Cover there with Crouch on Shift+Mid-Left, and Marauders and Sentinels have their leap.</div></div>`;
 }
 
@@ -400,7 +414,7 @@ function route() {
     if (own && own !== '#' + h) { curHash = own; try { history.replaceState(null, '', own); } catch (e) {} } // old address: show the page's own one
     html = spec(m[1], m[2]); nav = 'specs';
   }
-  else if ((m = h.match(/^trainer(?:-([a-z]+)-(imp|rep)(?:-(who|group|opener|rot|calls))?)?$/)) && TRAIN[m[1] || 'shieldtech']) { tctx = trainerCtx(m[1] || 'shieldtech', m[2] || 'rep'); tctx.drill = m[3]; html = TRAINER.html(tctx); nav = 'specs'; }
+  else if ((m = h.match(/^trainer(?:-([a-z]+)-(imp|rep)(?:-(who|group|opener|rot|packs|calls))?)?$/)) && TRAIN[m[1] || 'shieldtech']) { tctx = trainerCtx(m[1] || 'shieldtech', m[2] || 'rep'); tctx.drill = m[3]; html = TRAINER.html(tctx); nav = 'specs'; }
   else if (h === 'flashpoints') html = contentIndex(FLASHPOINTS, 'fp');
   else if (h === 'operations') html = contentIndex(OPERATIONS, 'op');
   else if ((m = h.match(/^fp-([a-z0-9-]+)$/))) { html = content(FLASHPOINTS.find(x => x.id === m[1]), 'fp'); nav = 'flashpoints'; }
